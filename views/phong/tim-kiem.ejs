@@ -1,0 +1,14 @@
+<%- include('../partials/dau') %>
+<div class="container py-3">
+  <%- include('../partials/form-tim', { moRong: true }) %>
+  <% if (loi) { %><div class="alert alert-warning mt-3"><%= loi %></div><% } %>
+  <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+    <h1 class="h4 mb-0"><%= ketQua.length %> phòng <%= coNgay ? 'còn trống' : 'đang hoạt động' %></h1>
+    <% if (!coNgay) { %><span class="text-muted small">Chọn ngày nhận/trả để chỉ xem phòng còn trống và tổng tiền</span><% } %>
+  </div>
+  <% if (!ketQua.length && !loi) { %>
+    <div class="the p-5 text-center"><i class="bi bi-emoji-neutral fs-1 text-muted"></i><p class="mt-2 mb-0">Không tìm thấy phòng phù hợp. Hãy thử đổi ngày, giảm số khách hoặc nới khoảng giá.</p></div>
+  <% } %>
+  <div class="row g-4"><% ketQua.forEach(k => { %><%- include('../partials/the-phong', { k }) %><% }) %></div>
+</div>
+<%- include('../partials/cuoi') %>

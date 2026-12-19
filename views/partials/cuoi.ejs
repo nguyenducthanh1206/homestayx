@@ -1,0 +1,26 @@
+</main>
+<footer class="cuoi">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-6 col-lg-3"><h2><%= t('cuoi.hoTro') %></h2><ul>
+        <li><a href="/ho-tro"><%= t('cuoi.trungTam') %></a></li><li><a href="/trang/chinh-sach-huy"><%= t('cuoi.huy') %></a></li>
+        <li><a href="/trang/lien-he"><%= t('cuoi.lienHe') %></a></li></ul></div>
+      <div class="col-6 col-lg-3"><h2><%= t('cuoi.khamPha') %></h2><ul>
+        <li><a href="/#diem-den"><%= t('cuoi.diemDen') %></a></li><li><a href="/phong"><%= t('cuoi.timPhong') %></a></li>
+        <li><a href="/doi-tac"><%= t('cuoi.chuNha') %></a></li></ul></div>
+      <div class="col-6 col-lg-3"><h2><%= t('cuoi.dieuKhoan') %></h2><ul>
+        <li><a href="/trang/dieu-khoan"><%= t('cuoi.dkSuDung') %></a></li><li><a href="/trang/bao-mat"><%= t('cuoi.baoMat') %></a></li></ul></div>
+      <div class="col-6 col-lg-3"><h2><%= t('cuoi.veChungToi') %></h2><ul>
+        <li><a href="/trang/gioi-thieu"><%= t('cuoi.gioiThieu') %></a></li></ul></div>
+    </div>
+    <div class="ban-quyen">© 2026 HomestayX</div>
+  </div>
+</footer>
+<% if (dangNhap && dangNhap.vaiTro !== 'QuanTriVien') { %><%- include('chat-noi') %><% } %>
+<script src="/vendor/bootstrap.bundle.min.js"></script>
+<script src="/js/site.js"></script>
+<script src="/js/kho-anh.js"></script>
+<script src="/js/tai-anh.js"></script>
+<script src="/js/tin-nhan.js"></script>
+<% if (dangNhap && dangNhap.vaiTro !== 'QuanTriVien') { %><script src="/js/chat-noi.js"></script><% } %>
+</body></html>

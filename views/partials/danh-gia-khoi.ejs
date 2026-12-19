@@ -1,0 +1,24 @@
+<%# x: {danhGia, tenKhach, tenPhong, phanHoi, tenHomestay?, maHomestay?}; maChu: mã chủ homestay; quayLai: đường dẫn sau khi gửi %>
+<% const ruTen = (n) => { const a = String(n).trim().split(/\s+/); return a.length > 1 ? a[a.length - 1] + ' ' + a[0][0] + '.' : a[0]; }; %>
+<div class="danh-gia" id="dg-<%= x.danhGia.maDanhGia %>">
+  <span class="diem"><%= diem(x.danhGia.diem) %></span>
+  <div>
+    <div class="small"><strong><%= ruTen(x.tenKhach) %></strong>
+      <span class="text-muted">· <% if (x.tenHomestay) { %><a href="/homestay/<%= x.maHomestay %>"><%= x.tenHomestay %></a> · <% } %><%= x.tenPhong %> · <%= ngay(x.danhGia.ngayTao.toISOString().slice(0, 10)) %></span></div>
+    <% if (x.danhGia.nhanXet) { %><div><%= x.danhGia.nhanXet %></div><% } %>
+  </div>
+</div>
+<% if (x.phanHoi && x.phanHoi.length) { %>
+<div class="phan-hoi">
+  <% x.phanHoi.forEach(p => { const laTacGia = p.phanHoi.maNguoiDung === x.danhGia.maKhachHang; const laChu = p.phanHoi.maNguoiDung === maChu; const laQt = p.vaiTro === 'QuanTriVien'; %>
+    <div class="ph"><strong><%= (laChu || laQt) ? p.tenNguoi : ruTen(p.tenNguoi) %></strong><% if (laTacGia) { %><span class="the-tag"><%= t('dg.tacGia') %></span><% } %><% if (laChu) { %><span class="the-tag chu"><%= t('dg.chu') %></span><% } %><% if (laQt) { %><span class="the-tag chu"><%= t('dg.quanTri') %></span><% } %>
+      <span class="small text-muted">· <%= ngay(p.phanHoi.ngayTao.toISOString().slice(0, 10)) %></span>
+      <div><%= p.phanHoi.noiDung %></div></div>
+  <% }) %>
+</div>
+<% } %>
+<% if (dangNhap) { %>
+<form method="post" action="/danh-gia/<%= x.danhGia.maDanhGia %>/phan-hoi" class="form-ph"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="quayLai" value="<%= quayLai %>#dg-<%= x.danhGia.maDanhGia %>">
+  <input class="form-control form-control-sm" name="noiDung" maxlength="500" placeholder="<%= t('dg.viet') %>" aria-label="<%= t('dg.phanHoi') %>" required>
+  <button class="btn btn-vien btn-sm"><%= t('dg.gui') %></button></form>
+<% } else { %><div class="small mt-1" style="margin-left:44px"><a href="/dang-nhap"><%= t('dg.dangNhap') %></a></div><% } %>

@@ -1,0 +1,14 @@
+<%- include('../partials/dau') %>
+<div class="container py-4"><div class="row justify-content-center"><div class="col-md-6 col-lg-5">
+  <div class="the p-4 text-center">
+    <span class="nhan tt-ChoXacNhan mb-3">Môi trường giả lập – không phát sinh tiền thật</span>
+    <h1 class="h4 mt-2">Cổng thanh toán giả lập</h1>
+    <p class="text-muted">Đơn <b><%= don.maDon %></b> · Mã giao dịch <b><%= gd.maGiaoDich %></b></p>
+    <div class="so-lieu my-3"><%= tien(gd.soTien) %></div>
+    <p class="small text-muted">Khi cấu hình VNPAY_TMN_CODE và VNPAY_HASH_SECRET, trang này được thay bằng cổng VNPay sandbox. Hệ thống không bao giờ nhận hoặc lưu số thẻ.</p>
+    <form method="post" action="/thanh-toan/gia-lap" class="d-grid gap-2"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="maGiaoDich" value="<%= gd.maGiaoDich %>">
+      <button class="btn btn-ngoc" name="ketQua" value="thanhCong">Thanh toán thành công</button>
+      <button class="btn btn-vien" name="ketQua" value="thatBai">Mô phỏng thanh toán thất bại</button></form>
+  </div>
+</div></div></div>
+<%- include('../partials/cuoi') %>

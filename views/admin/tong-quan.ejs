@@ -1,0 +1,32 @@
+<%- include('../partials/dau') %>
+<div class="container py-3">
+  <h1 class="h3 mb-3">Tổng quan nền tảng</h1>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="the p-3"><div class="small text-muted">Doanh thu tháng này</div><div class="so-lieu"><%= tien(tq.doanhThuThang) %></div></div></div>
+    <div class="col-6 col-lg-3"><div class="the p-3"><div class="small text-muted">Đơn mới trong tháng</div><div class="so-lieu"><%= so(tq.donMoiThang) %></div></div></div>
+    <div class="col-6 col-lg-3"><div class="the p-3"><div class="small text-muted">Tỉ lệ lấp đầy tháng này</div><div class="so-lieu"><%= tq.tyLeLapDay %>%</div></div></div>
+    <div class="col-6 col-lg-3"><div class="the p-3"><div class="small text-muted">Đơn đối tác chờ duyệt</div><div class="so-lieu"><%= tq.soDoiTacChoDuyet %></div><% if (tq.soDoiTacChoDuyet) { %><a class="small" href="/admin/doi-tac?tt=ChoDuyet">Xử lý ngay →</a><% } %></div></div>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-lg-7"><div class="the p-3 h-100"><h2 class="h6 mb-3">Doanh thu 6 tháng gần nhất</h2><%- include('../partials/cot-doanh-thu', { chuoi: tq.chuoi }) %></div></div>
+    <div class="col-lg-5"><div class="the p-3 h-100"><h2 class="h6 mb-3">Quy mô</h2>
+      <div class="row g-2 text-center">
+        <div class="col-6"><div class="so-lieu"><%= so(tq.soHomestay) %></div><div class="small text-muted">homestay</div></div>
+        <div class="col-6"><div class="so-lieu"><%= so(tq.soPhong) %></div><div class="small text-muted">phòng</div></div>
+        <div class="col-6 mt-3"><div class="so-lieu"><%= so(tq.soChu) %></div><div class="small text-muted">chủ homestay</div></div>
+        <div class="col-6 mt-3"><div class="so-lieu"><%= so(tq.soKhach) %></div><div class="small text-muted">khách hàng</div></div>
+      </div></div></div>
+  </div>
+  <h2 class="h5 mb-2">Điểm đến</h2>
+  <div class="the mb-4" style="overflow-x:auto"><table class="bang"><thead><tr><th>Điểm đến</th><th class="text-end">Homestay</th><th class="text-end">Lượt khách</th><th class="text-end">Doanh thu tháng này</th><th class="text-end">Điểm đánh giá</th></tr></thead><tbody>
+    <% tq.diemDen.forEach((d, i) => { %><tr><td><%= i + 1 %>. <a href="/phong?diaDiem=<%= encodeURIComponent(d.tinhThanh) %>"><%= d.tinhThanh %></a></td><td class="text-end"><%= d.soHomestay %></td><td class="text-end"><%= so(d.luotKhach) %></td><td class="text-end"><%= tien(d.doanhThuThang) %></td><td class="text-end"><%= d.diemTb === null ? '–' : diem(d.diemTb) %></td></tr><% }) %>
+  </tbody></table></div>
+  <div class="row g-3">
+    <div class="col-lg-6"><h2 class="h5 mb-2">Homestay doanh thu cao nhất tháng này</h2>
+      <div class="the" style="overflow-x:auto"><table class="bang"><tbody><% tq.topHomestay.forEach(x => { %><tr><td><a href="/homestay/<%= x.homestay.maHomestay %>"><%= x.homestay.tenHomestay %></a><div class="small text-muted"><%= x.homestay.tinhThanh %></div></td><td class="text-end"><%= tien(x.doanhThu) %></td></tr><% }) %></tbody></table></div></div>
+    <div class="col-lg-6"><h2 class="h5 mb-2">Chủ homestay doanh thu cao nhất <a class="small ms-2" href="/admin/chu">Xem tất cả →</a></h2>
+      <div class="the" style="overflow-x:auto"><table class="bang"><tbody><% tq.chu.slice(0, 5).forEach(c => { %><tr><td><%= c.hoTen %><div class="small text-muted"><%= c.soHomestay %> homestay</div></td><td class="text-end"><%= tien(c.doanhThuThang) %></td></tr><% }) %></tbody></table></div></div>
+  </div>
+  <p class="small text-muted mt-3">Doanh thu = tiền thực thu trừ tiền hoàn trong tháng. Lượt khách = số đơn đã nhận phòng hoặc hoàn tất.</p>
+</div>
+<%- include('../partials/cuoi') %>

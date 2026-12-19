@@ -1,0 +1,10 @@
+<%- include('../partials/dau') %>
+<div class="container py-3">
+  <h1 class="h3 mb-3">Đơn đối tác</h1>
+  <div class="mb-3 d-flex gap-2 flex-wrap"><% [['', 'Tất cả'], ['ChoDuyet', 'Chờ duyệt'], ['DaDuyet', 'Đã duyệt'], ['TuChoi', 'Từ chối']].forEach(([v, n]) => { %><a class="btn btn-sm <%= loc === v ? 'btn-dat' : 'btn-vien' %>" href="/admin/doi-tac<%= v ? '?tt=' + v : '' %>"><%= n %></a><% }) %></div>
+  <% if (!ds.length) { %><div class="the p-5 text-center text-muted">Không có đơn nào.</div><% } else { %>
+  <div class="the" style="overflow-x:auto"><table class="bang"><thead><tr><th>Mã</th><th>Người gửi</th><th>Tên kinh doanh</th><th>Ngày gửi</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+    <% ds.forEach(d => { %><tr><td><%= d.maDon %></td><td><%= d.tenNguoiGui %><div class="small text-muted"><%= d.emailNguoiGui %></div></td><td><%= d.tenKinhDoanh %></td><td><%= ngay(d.ngayGui.toISOString().slice(0, 10)) %></td><td><%- include('../partials/nhan-tt', { tt: d.trangThai }) %></td><td><a class="btn btn-vien btn-sm" href="/admin/doi-tac/<%= d.maDon %>"><%= d.trangThai === 'ChoDuyet' ? 'Xem xét' : 'Chi tiết' %></a></td></tr><% }) %>
+  </tbody></table></div><% } %>
+</div>
+<%- include('../partials/cuoi') %>

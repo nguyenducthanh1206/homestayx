@@ -1,0 +1,48 @@
+<%- include('../partials/dau') %>
+<% const vt = dangNhap && dangNhap.vaiTro; %>
+<div class="container py-4">
+  <div class="ho-tro-dau">
+    <h1 class="mb-2">Chúng tôi có thể giúp gì cho bạn?</h1>
+    <p class="text-muted mb-3">Tìm câu trả lời nhanh, hoặc nói chuyện với trợ lý và nhân viên hỗ trợ HomestayX.</p>
+    <form method="get" action="/ho-tro" class="d-flex gap-2" role="search">
+      <input class="form-control form-control-lg" type="search" name="q" value="<%= q %>" placeholder="Ví dụ: hủy đơn có được hoàn cọc không" aria-label="Tìm câu hỏi" maxlength="100">
+      <button class="btn btn-dat px-4">Tìm</button>
+    </form>
+  </div>
+
+  <div class="row g-3 mt-2 mb-4">
+    <div class="col-md-4"><div class="the p-3 h-100 d-flex flex-column">
+      <h2 class="h6"><i class="bi bi-chat-dots"></i> Trò chuyện ngay</h2>
+      <p class="small text-muted flex-grow-1">Hỏi trợ lý AI của HomestayX, cần thì chuyển cho nhân viên.</p>
+      <% if (vt === 'KhachHang' || vt === 'ChuHomestay') { %><a class="btn btn-dat btn-sm align-self-start" href="/ho-tro/tro-chuyen">Mở trò chuyện</a>
+      <% } else if (!dangNhap) { %><a class="btn btn-dat btn-sm align-self-start" href="/dang-nhap">Đăng nhập để trò chuyện</a>
+      <% } else { %><a class="btn btn-vien btn-sm align-self-start" href="/admin/ho-tro">Mở hộp thư hỗ trợ</a><% } %>
+    </div></div>
+    <div class="col-md-4"><div class="the p-3 h-100 d-flex flex-column">
+      <h2 class="h6"><i class="bi bi-ticket-detailed"></i> Gửi phiếu hỗ trợ</h2>
+      <p class="small text-muted flex-grow-1">Vấn đề cần xử lý lâu hơn? Gửi phiếu và chờ nhân viên trả lời ngay trong phiếu.</p>
+      <% if (vt === 'KhachHang' || vt === 'ChuHomestay') { %><a class="btn btn-dat btn-sm align-self-start" href="/ho-tro/phieu">Phiếu của tôi</a>
+      <% } else if (!dangNhap) { %><a class="btn btn-dat btn-sm align-self-start" href="/dang-nhap">Đăng nhập để gửi phiếu</a>
+      <% } else { %><a class="btn btn-vien btn-sm align-self-start" href="/admin/ho-tro">Xử lý phiếu</a><% } %>
+    </div></div>
+    <div class="col-md-4"><div class="the p-3 h-100 d-flex flex-column">
+      <h2 class="h6"><i class="bi bi-shop"></i> Hỏi chủ homestay</h2>
+      <p class="small text-muted flex-grow-1">Câu hỏi về một homestay cụ thể? Mở trang homestay và nhắn thẳng cho chủ nhà qua hộp chat ở góc phải màn hình.</p>
+      <a class="btn btn-vien btn-sm align-self-start" href="/">Tìm homestay</a>
+    </div></div>
+  </div>
+
+  <h2 class="h4 mb-3"><%= q ? `Kết quả cho “${q}” (${tong})` : 'Câu hỏi thường gặp' %></h2>
+  <% if (!theoChuDe.length) { %>
+    <div class="the p-4 text-muted">Chưa có câu trả lời phù hợp. Hãy thử từ khóa khác, trò chuyện với trợ lý hoặc gửi phiếu hỗ trợ.</div>
+  <% } %>
+  <% theoChuDe.forEach(([cd, ds]) => { %>
+    <h3 class="h6 text-muted mt-4 mb-2"><%= cd %></h3>
+    <div class="the faq">
+      <% ds.forEach(c => { %>
+        <details<%= q ? ' open' : '' %>><summary><%= c.cauHoi %></summary><p><%= c.traLoi %></p></details>
+      <% }) %>
+    </div>
+  <% }) %>
+</div>
+<%- include('../partials/cuoi') %>

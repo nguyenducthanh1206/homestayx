@@ -1,0 +1,14 @@
+<%- include('../partials/dau') %>
+<div class="container py-3"><div class="row justify-content-center"><div class="col-lg-9"><div class="the p-4">
+  <a href="/chu/homestay" class="small">← Homestay</a>
+  <h1 class="h3 my-2">Chính sách hủy · <%= homestay.tenHomestay %></h1>
+  <p class="text-muted small">Số ngày tính từ lúc hủy đến ngày nhận phòng. Các mốc phải liên tục từ 0 ngày; mốc cuối để trống "đến" (không giới hạn).</p>
+  <form method="post" action="/chu/homestay/<%= homestay.maHomestay %>/chinh-sach"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <table class="bang"><thead><tr><th>Từ (ngày)</th><th>Đến (ngày)</th><th>Hoàn cọc (%)</th><th>Diễn giải</th><th></th></tr></thead><tbody id="dong-cs">
+      <% chinhSach.slice().reverse().forEach(c => { %><tr><td><input class="form-control" type="number" min="0" name="min" value="<%= c.soNgayToiThieu %>"></td><td><input class="form-control" type="number" min="0" name="max" value="<%= c.soNgayToiDa === null ? '' : c.soNgayToiDa %>"></td><td><input class="form-control" type="number" min="0" max="100" name="ty" value="<%= c.tyLeHoan %>"></td><td><input class="form-control" name="mota" value="<%= c.moTa || '' %>"></td><td><button type="button" class="btn btn-vien btn-sm" data-xoa-dong>×</button></td></tr><% }) %>
+    </tbody></table>
+    <button type="button" class="btn btn-vien btn-sm mt-2" data-them-dong="#dong-cs">+ Thêm mốc</button>
+    <div class="mt-3"><button class="btn btn-dat">Lưu chính sách</button></div>
+  </form>
+</div></div></div></div>
+<%- include('../partials/cuoi') %>

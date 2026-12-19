@@ -1,0 +1,11 @@
+<%- include('../partials/dau') %>
+<div class="container py-3">
+  <h1 class="h3 mb-1">Kiểm duyệt đánh giá</h1><p class="text-muted small mb-3">Ẩn đánh giá hoặc phản hồi vi phạm; nội dung bị ẩn không hiện trên trang homestay và không tính vào điểm.</p>
+  <% const nut = (loai, ma, an) => `<form method="post" action="/admin/kiem-duyet/${loai}/${ma}/${an ? 'hien' : 'an'}" class="d-inline"><input type="hidden" name="_csrf" value="${csrf}"><button class="btn btn-vien btn-sm">${an ? 'Hiện lại' : 'Ẩn'}</button></form>`; %>
+  <% ds.forEach(x => { %><div class="the p-3 mb-3">
+    <div class="d-flex justify-content-between align-items-start gap-2"><div><span class="diem"><%= diem(x.danhGia.diem) %></span> <strong><%= x.tenKhach %></strong> <span class="small text-muted">· <a href="/homestay/<%= x.maHomestay %>"><%= x.tenHomestay %></a> · <%= ngay(x.danhGia.ngayTao.toISOString().slice(0, 10)) %></span>
+      <% if (x.danhGia.daAn) { %><span class="the-tag">Đã ẩn</span><% } %><div><%= x.danhGia.nhanXet || '(không có nhận xét)' %></div></div><%- nut('danh-gia', x.danhGia.maDanhGia, x.danhGia.daAn) %></div>
+    <% x.phanHoi.forEach(p => { %><div class="phan-hoi d-flex justify-content-between gap-2"><div class="ph"><strong><%= p.tenNguoi %></strong> <span class="small text-muted">(<%= p.vaiTro === 'ChuHomestay' ? 'chủ homestay' : p.vaiTro === 'QuanTriVien' ? 'quản trị' : 'khách' %>)</span><% if (p.phanHoi.daAn) { %><span class="the-tag">Đã ẩn</span><% } %><div><%= p.phanHoi.noiDung %></div></div><div><%- nut('phan-hoi', p.phanHoi.maPhanHoi, p.phanHoi.daAn) %></div></div><% }) %>
+  </div><% }) %>
+</div>
+<%- include('../partials/cuoi') %>

@@ -1,0 +1,49 @@
+<%- include('../partials/dau') %>
+<div class="container py-3">
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <% const kho = phong.danhSachAnh.length ? phong.danhSachAnh : ['/img/rooms/mac-dinh.svg']; %>
+      <div class="kho-xem mb-3" id="kho-xem">
+        <div class="khung-chinh"><% if (laVideo(kho[0])) { %><video class="anh-phu" src="<%= kho[0] %>" controls preload="metadata"></video><% } else { %><img class="anh-phu" src="<%= kho[0] %>" alt="Ảnh chính <%= phong.tenPhong %>"><% } %></div>
+        <% if (kho.length > 1) { %><div class="dai-nho"><% kho.forEach((a, i) => { %><button type="button" class="nho <%= i === 0 ? 'dang-chon' : '' %>" data-xem="<%= a %>" data-video="<%= laVideo(a) ? 1 : 0 %>" aria-label="Xem mục <%= i + 1 %>"><% if (laVideo(a)) { %><video src="<%= a %>#t=0.1" muted preload="metadata"></video><i class="bi bi-play-circle-fill"></i><% } else { %><img src="<%= a %>" alt=""><% } %></button><% }) %></div><% } %>
+      </div>
+      <div class="small text-muted"><i class="bi bi-geo-alt"></i> <a href="/homestay/<%= homestay.maHomestay %>"><%= homestay.tenHomestay %></a> · <%= homestay.diaChi %>, <%= homestay.tinhThanh %></div>
+      <h1 class="h2 mt-1"><%= phong.tenPhong %></h1>
+      <p class="text-muted"><i class="bi bi-people"></i> Tối đa <%= phong.sucChua %> khách · <%= phong.loaiPhong %> · Nhận phòng <%= homestay.gioNhanPhong %> · Trả phòng <%= homestay.gioTraPhong %></p>
+      <p><%= phong.moTa %></p>
+      <% if (homestay.moTa) { %><p class="text-muted"><%= homestay.moTa %></p><% } %>
+      <h2 class="h5 mt-4">Bảng giá theo đêm</h2>
+      <table class="bang the"><thead><tr><th>Loại ngày</th><th>Áp dụng</th><th class="text-end">Giá/đêm</th></tr></thead><tbody>
+        <% bangGia.forEach(b => { %><tr><td><%= NHAN_LOAI_NGAY[b.loaiNgay] %></td><td><%= b.ngayApDungTu ? ngay(b.ngayApDungTu) + ' – ' + ngay(b.ngayApDungDen) : (b.loaiNgay === 'CuoiTuan' ? 'Đêm thứ Sáu, thứ Bảy' : 'Mặc định') %></td><td class="text-end gia"><%= tienHT(b.giaTien) %></td></tr><% }) %>
+      </tbody></table>
+      <h2 class="h5 mt-4">Chính sách hủy phòng</h2>
+      <ul class="the p-3 ps-5 mb-0"><% chinhSach.slice().reverse().forEach(c => { %><li><%= c.moTa %></li><% }) %></ul>
+    </div>
+    <div class="col-lg-5">
+      <div class="the p-4 position-sticky" style="top:1rem">
+        <h2 class="h5">Đặt phòng</h2>
+        <% if (!dangNhap) { %>
+          <p class="text-muted">Đăng nhập tài khoản khách hàng để đặt phòng.</p><a class="btn btn-dat w-100" href="/dang-nhap">Đăng nhập để đặt</a>
+        <% } else if (dangNhap.vaiTro !== 'KhachHang') { %>
+          <p class="text-muted mb-0">Chỉ tài khoản khách hàng mới đặt được phòng.</p>
+        <% } else if (phong.trangThai !== 'HoatDong') { %>
+          <p class="text-danger mb-0">Phòng hiện không nhận đặt.</p>
+        <% } else { %>
+        <form id="form-dat-phong" method="post" action="/dat-phong" data-ma="<%= phong.maPhong %>">
+          <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="maPhong" value="<%= phong.maPhong %>">
+          <div class="row g-2">
+            <div class="col-6"><label class="form-label" for="ngayNhan">Nhận phòng</label><input class="form-control" type="date" id="ngayNhan" name="ngayNhan" min="<%= homNay %>" value="<%= ngayNhan %>" required></div>
+            <div class="col-6"><label class="form-label" for="ngayTra">Trả phòng</label><input class="form-control" type="date" id="ngayTra" name="ngayTra" min="<%= homNay %>" value="<%= ngayTra %>" required></div>
+            <div class="col-12"><label class="form-label" for="soKhach">Số khách (tối đa <%= phong.sucChua %>)</label><input class="form-control" type="number" id="soKhach" name="soKhach" min="1" max="<%= phong.sucChua %>" value="<%= soKhach %>" required></div>
+          </div>
+          <div id="bao-gia" class="my-3 p-3 rounded" style="background:var(--nang)">Chọn ngày để xem giá</div>
+          <button class="btn btn-dat w-100">Gửi đơn đặt phòng</button>
+          <p class="small text-muted mt-2 mb-0">Chưa bị trừ tiền. Chủ homestay xác nhận trước, sau đó bạn đặt cọc.</p>
+        </form>
+        <% } %>
+        <% if (ngayKin.length) { %><hr><div class="small text-muted"><b>Đã kín trong 60 ngày tới:</b> <%= ngayKin.map(n => ngay(n).slice(0,5)).join(', ') %></div><% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/cuoi') %>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"><defs><filter id="hx"><feColorMatrix type="hueRotate" values="42"/></filter></defs><g filter="url(#hx)">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe9ee"/><stop offset="1" stop-color="#f1e3c8"/></linearGradient></defs>
+<rect width="800" height="600" fill="url(#s)"/>
+<circle cx="276" cy="189" r="58" fill="#fffbe8" opacity=".9"/>
+<polygon points="0,600 0,276 40,269 80,291 120,313 160,276 200,261 240,315 280,298 320,293 360,326 400,295 440,290 480,306 520,307 560,306 600,311 640,262 680,313 720,299 760,283 800,316 800,600" fill="#9db7a2"/>
+<polygon points="0,600 0,396 40,390 80,396 120,369 160,388 200,391 240,371 280,383 320,395 360,385 400,383 440,373 480,373 520,346 560,348 600,385 640,396 680,361 720,381 760,375 800,342 800,600" fill="#6e9a62"/>
+<polygon points="0,600 0,452 40,451 80,468 120,445 160,451 200,460 240,456 280,456 320,434 360,464 400,432 440,442 480,457 520,430 560,457 600,452 640,440 680,439 720,435 760,438 800,442 800,600" fill="#3f6b3a"/>
+<rect x="337" y="400" width="170" height="100" fill="#fff6e8" stroke="#5a3a24" stroke-width="3"/>
+<polygon points="323,400 422,338 521,400" fill="#b4472f" stroke="#5a3a24" stroke-width="3"/>
+<rect x="405" y="438" width="34" height="62" fill="#7a4a2c"/><rect x="355" y="428" width="30" height="28" fill="#ffd77a"/><rect x="459" y="428" width="30" height="28" fill="#ffd77a"/>
+<path d="M0 360 Q200 320 400 360 T800 360" fill="none" stroke="#e8f0c8" stroke-opacity=".6" stroke-width="5"/>
+<path d="M0 386 Q200 346 400 386 T800 386" fill="none" stroke="#e8f0c8" stroke-opacity=".6" stroke-width="5"/>
+<path d="M0 412 Q200 372 400 412 T800 412" fill="none" stroke="#e8f0c8" stroke-opacity=".6" stroke-width="5"/>
+<path d="M0 438 Q200 398 400 438 T800 438" fill="none" stroke="#e8f0c8" stroke-opacity=".6" stroke-width="5"/>
+<path d="M0 464 Q200 424 400 464 T800 464" fill="none" stroke="#e8f0c8" stroke-opacity=".6" stroke-width="5"/>
+</g></svg>

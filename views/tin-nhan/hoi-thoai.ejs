@@ -1,0 +1,21 @@
+<%- include('../partials/dau') %>
+<div class="container py-4" style="max-width:820px">
+  <a class="small" href="<%= quayLai %>">← <%= dangNhap.vaiTro === 'QuanTriVien' ? 'Hỗ trợ khách hàng' : 'Trung tâm hỗ trợ' %></a>
+  <div class="the khung-chat mt-2" id="khung-chat" data-base="<%= base %>" data-csrf="<%= csrf %>">
+    <header class="chat-dau">
+      <div><strong><%= ct.tieuDe %></strong><div class="small text-muted"><%= ct.phu %></div></div>
+      <% if (ct.h.loai === 'HoTro' && dangNhap.vaiTro !== 'QuanTriVien') { %><a class="btn btn-vien btn-sm" href="/ho-tro/phieu">Gửi phiếu</a><% } %>
+    </header>
+    <% if (dangNhap.vaiTro !== 'QuanTriVien') { %><div class="chat-cho" id="chat-cho" <%= ct.choNhanVien ? '' : 'hidden' %>><i class="bi bi-person-headset"></i> Cuộc trò chuyện đã chuyển cho nhân viên hỗ trợ. Bạn có thể nhắn tiếp, nhân viên sẽ trả lời khi có mặt.</div>
+    <div class="chat-cho chat-ai-luu-y" id="chat-ai"<%= ct.choNhanVien ? ' hidden' : '' %>><span class="nhan-nguon nhan-ai">AI</span> Bạn đang trò chuyện với trợ lý AI. AI có thể nhầm; với việc quan trọng hãy gõ "gặp nhân viên".</div><% } %>
+    <div class="chat-tin" id="chat-tin" role="log" aria-live="polite">
+      <% tin.forEach(t => { %><div class="tn <%= t.cuaToi ? 'tn-toi' : 'tn-kia' %> tn-<%= t.vai %>" data-ma="<%= t.ma %>"><div class="tn-ten"><%= t.cuaToi ? 'Bạn' : t.ten %><% if (t.vai === 'ai') { %> <span class="nhan-nguon nhan-ai" title="Câu trả lời do trí tuệ nhân tạo tạo ra">AI</span><% } else if (t.vai === 'bot') { %> <span class="nhan-nguon">Hệ thống</span><% } else if (t.vai === 'quantri') { %> <span class="nhan-nguon nhan-nv">Nhân viên</span><% } %></div><div class="tn-nd"><%= t.noiDung %></div><div class="tn-gio"><%= t.luc %></div></div><% }) %>
+    </div>
+    <form class="chat-gui" id="chat-gui" method="post" action="<%= base %>"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <textarea class="form-control" name="noiDung" id="chat-nd" rows="1" maxlength="1000" required placeholder="Nhập tin nhắn… (Enter để gửi, Shift+Enter xuống dòng)" aria-label="Tin nhắn"></textarea>
+      <button class="btn btn-dat">Gửi</button>
+    </form>
+    <div class="small text-danger px-3 pb-2" id="chat-loi" role="alert" hidden></div>
+  </div>
+</div>
+<%- include('../partials/cuoi') %>

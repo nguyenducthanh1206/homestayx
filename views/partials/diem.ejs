@@ -1,0 +1,1 @@
+<% if (soDanhGia > 0) { const lv = xepLoaiDiem(diemTb); %><span class="diem-dong"><span class="diem"><%= diem(diemTb) %></span><span><%= t('dg.' + lv) %> · <%= t('dg.n', { n: so(soDanhGia) }) %></span></span><% } else { %><span class="diem-dong text-muted"><%= t('dg.chua') %></span><% } %>

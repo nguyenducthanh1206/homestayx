@@ -1,0 +1,25 @@
+<%- include('../partials/dau') %>
+<% const f = sua || {}; %>
+<div class="container py-3">
+  <a class="small" href="/admin/ho-tro">← Hỗ trợ khách hàng</a>
+  <h1 class="h3 mt-2 mb-1">Câu hỏi thường gặp và chatbot</h1>
+  <p class="text-muted small">Kho này hiển thị ở Trung tâm hỗ trợ và là nguồn trả lời của chatbot. “Từ khóa” (cách nhau bằng dấu phẩy) giúp chatbot nhận ra cách hỏi khác nhau; cụm từ nhiều chữ khớp chính xác được ưu tiên.</p>
+  <div class="the p-4 mb-4">
+    <h2 class="h5 mb-3"><%= sua ? 'Sửa câu hỏi ' + sua.maCauHoi : 'Thêm câu hỏi' %></h2>
+    <form method="post" action="/admin/ho-tro/cau-hoi<%= sua ? '/' + sua.maCauHoi : '' %>" class="row g-3"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="col-md-4"><label class="form-label" for="chuDe">Chủ đề</label><input class="form-control" id="chuDe" name="chuDe" list="ds-chu-de" maxlength="60" required value="<%= f.chuDe || '' %>"><datalist id="ds-chu-de"><% chuDe.forEach(c => { %><option value="<%= c %>"><% }) %></datalist></div>
+      <div class="col-md-8"><label class="form-label" for="cauHoi">Câu hỏi</label><input class="form-control" id="cauHoi" name="cauHoi" maxlength="255" required value="<%= f.cauHoi || '' %>"></div>
+      <div class="col-12"><label class="form-label" for="traLoi">Câu trả lời</label><textarea class="form-control" id="traLoi" name="traLoi" rows="3" maxlength="2000" required><%= f.traLoi || '' %></textarea></div>
+      <div class="col-md-9"><label class="form-label" for="tuKhoa">Từ khóa cho chatbot</label><input class="form-control" id="tuKhoa" name="tuKhoa" maxlength="300" value="<%= f.tuKhoa || '' %>" placeholder="hủy đơn, hoàn cọc, mất cọc"></div>
+      <div class="col-md-3"><label class="form-label" for="thuTu">Thứ tự</label><input class="form-control" id="thuTu" name="thuTu" type="number" step="1" value="<%= f.thuTu || 0 %>"></div>
+      <div class="col-12 d-flex gap-2"><button class="btn btn-dat"><%= sua ? 'Lưu thay đổi' : 'Thêm câu hỏi' %></button><% if (sua) { %><a class="btn btn-vien" href="/admin/ho-tro/cau-hoi">Hủy</a><% } %></div>
+    </form>
+  </div>
+  <h2 class="h5 mb-2">Danh sách (<%= ds.length %>)</h2>
+  <div class="the" style="overflow-x:auto"><table class="bang"><thead><tr><th>Chủ đề</th><th>Câu hỏi</th><th>Từ khóa</th><th></th></tr></thead><tbody>
+    <% ds.forEach(c => { %><tr><td class="small"><%= c.chuDe %></td><td><%= c.cauHoi %></td><td class="small text-muted"><%= c.tuKhoa || '' %></td>
+      <td class="text-nowrap"><a class="btn btn-vien btn-sm" href="/admin/ho-tro/cau-hoi?sua=<%= c.maCauHoi %>#chuDe">Sửa</a>
+        <form method="post" action="/admin/ho-tro/cau-hoi/<%= c.maCauHoi %>/xoa" class="d-inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-vien btn-sm">Xóa</button></form></td></tr><% }) %>
+  </tbody></table></div>
+</div>
+<%- include('../partials/cuoi') %>

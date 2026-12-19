@@ -1,0 +1,10 @@
+<%- include('../partials/dau') %>
+<div class="container py-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2"><h1 class="h3 mb-0">Đơn đặt phòng</h1>
+    <form method="get" class="d-flex gap-2"><select name="trangThai" class="form-select" aria-label="Lọc trạng thái"><option value="">Tất cả trạng thái</option><% Object.entries(NHAN_TRANG_THAI_DON).forEach(([k, v]) => { %><option value="<%= k %>" <%= tt === k ? 'selected' : '' %>><%= v %></option><% }) %></select><button class="btn btn-vien">Lọc</button></form></div>
+  <% if (!ds.length) { %><div class="the p-5 text-center text-muted">Không có đơn nào.</div><% } else { %>
+  <div class="the" style="overflow-x:auto"><table class="bang"><thead><tr><th>Mã đơn</th><th>Khách</th><th>Phòng</th><th>Nhận – Trả</th><th class="text-end">Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+    <% ds.forEach(x => { %><tr><td><b><%= x.don.maDon %></b></td><td><%= x.tenKhach %><div class="small text-muted"><%= x.sdtKhach %></div></td><td><%= x.tenPhong %></td><td><%= ngay(x.don.ngayNhan) %> – <%= ngay(x.don.ngayTra) %></td><td class="text-end"><%= tien(x.don.tongTien) %></td><td><%- include('../partials/nhan-tt', { tt: x.don.trangThai }) %></td><td><a class="btn <%= x.don.trangThai === 'ChoXacNhan' ? 'btn-dat' : 'btn-vien' %> btn-sm" href="/chu/don/<%= x.don.maDon %>"><%= x.don.trangThai === 'ChoXacNhan' ? 'Xử lý' : 'Chi tiết' %></a></td></tr><% }) %>
+  </tbody></table></div><% } %>
+</div>
+<%- include('../partials/cuoi') %>

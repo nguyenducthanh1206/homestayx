@@ -1,0 +1,4 @@
+<% const max = Math.max(1, ...chuoi.map(c => Math.max(0, c.doanhThu))); %>
+<div class="cot-dt" role="img" aria-label="Doanh thu 6 tháng gần nhất">
+  <% chuoi.forEach(c => { %><div><span class="gt"><%= (Math.round(c.doanhThu / 100000) / 10).toLocaleString('vi-VN') %> tr</span><span class="cot" style="height:<%= Math.round(Math.max(0, c.doanhThu) / max * 100) %>px"></span><span class="nhan-t"><%= c.nhan %></span></div><% }) %>
+</div>

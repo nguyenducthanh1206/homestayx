@@ -1,0 +1,14 @@
+<% const mo = typeof moRong !== 'undefined' && moRong; %>
+<form class="hop-tim" method="get" action="/phong">
+  <div class="thanh-tim">
+    <div class="o-tim o-diem-den"><label for="diaDiem"><%= t('tim.diemDen') %></label>
+      <input id="diaDiem" name="diaDiem" list="ds-tinh" placeholder="<%= t('tim.diemDenGoiY') %>" value="<%= dk.diaDiem || '' %>" autocomplete="off">
+      <datalist id="ds-tinh"><% tinhThanh.forEach(x => { %><option value="<%= x %>"><% }) %></datalist></div>
+    <div class="o-tim o-ngay"><label for="ngayNhan"><%= t('tim.ngay') %></label>
+      <div class="cap-ngay"><input type="date" id="ngayNhan" name="ngayNhan" aria-label="<%= t('tim.nhan') %>" min="<%= homNay %>" value="<%= dk.ngayNhan || '' %>"><span aria-hidden="true">–</span><input type="date" id="ngayTra" name="ngayTra" aria-label="<%= t('tim.tra') %>" min="<%= homNay %>" value="<%= dk.ngayTra || '' %>"></div></div>
+    <div class="o-tim o-khach"><label for="soKhach"><%= t('tim.soKhach') %></label>
+      <input type="number" min="1" max="50" id="soKhach" name="soKhach" value="<%= dk.soKhach || 2 %>"></div>
+    <% if (mo) { %><div class="o-tim o-gia"><label for="giaToiDa"><%= t('tim.giaToiDa') %></label><input type="number" min="0" step="50000" id="giaToiDa" name="giaToiDa" placeholder="1.000.000" value="<%= dk.giaToiDa || '' %>"></div><% } %>
+    <button class="btn btn-dat nut-tim"><i class="bi bi-search"></i> <%= t('tim.nut') %></button>
+  </div>
+</form>

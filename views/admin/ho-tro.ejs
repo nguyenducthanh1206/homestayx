@@ -1,0 +1,28 @@
+<%- include('../partials/dau') %>
+<div class="container py-3">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h3 mb-0">Hỗ trợ khách hàng</h1>
+    <a class="btn btn-vien btn-sm" href="/admin/ho-tro/cau-hoi"><i class="bi bi-patch-question"></i> Câu hỏi thường gặp và chatbot</a>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <h2 class="h5 mb-2">Trò chuyện cần nhân viên <span class="text-muted fw-normal">(<%= hoiThoai.length %>)</span></h2>
+      <% if (!hoiThoai.length) { %><div class="the p-4 text-muted small">Chưa có cuộc trò chuyện nào được chuyển cho nhân viên. Chatbot tự trả lời phần lớn câu hỏi trong kho FAQ.</div><% } else { %>
+      <div class="the hop-thu"><% hoiThoai.forEach(m => { %>
+        <a class="muc-tn <%= m.chuaDoc ? 'chua-doc' : '' %>" href="/ho-tro/tro-chuyen/<%= m.h.maHoiThoai %>">
+          <span class="muc-tn-tren"><strong><%= m.tieuDe %></strong><span class="small text-muted"><%= gio(m.luc) %></span></span>
+          <span class="small text-muted"><%= m.phu %></span><span class="muc-tn-tin"><%= m.tinCuoi %></span>
+          <% if (m.chuaDoc) { %><span class="cham-moi" aria-label="Chưa trả lời"></span><% } %>
+        </a><% }) %></div><% } %>
+    </div>
+    <div class="col-lg-7">
+      <h2 class="h5 mb-2">Phiếu hỗ trợ</h2>
+      <div class="mb-2 d-flex gap-2 flex-wrap"><% [['', 'Tất cả'], ['Mo', 'Chờ phản hồi'], ['DaTraLoi', 'Đã phản hồi'], ['Dong', 'Đã đóng']].forEach(([v, n]) => { %><a class="btn btn-sm <%= tt === v ? 'btn-dat' : 'btn-vien' %>" href="/admin/ho-tro<%= v ? '?tt=' + v : '' %>"><%= n %></a><% }) %></div>
+      <% if (!phieu.length) { %><div class="the p-4 text-muted small">Không có phiếu nào.</div><% } else { %>
+      <div class="the" style="overflow-x:auto"><table class="bang"><thead><tr><th>Mã</th><th>Người gửi</th><th>Tiêu đề</th><th>Cập nhật</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        <% phieu.forEach(p => { %><tr><td><%= p.maPhieu %></td><td><%= p.tenNguoiGui %><div class="small text-muted"><%= p.vaiTroNguoiGui === 'ChuHomestay' ? 'Chủ homestay' : 'Khách' %></div></td><td><%= p.tieuDe %><div class="small text-muted"><%= p.chuDe %></div></td><td class="small"><%= gio(p.ngayCapNhat) %></td><td><%- include('../partials/nhan-phieu', { tt: p.trangThai }) %></td><td><a class="btn btn-vien btn-sm" href="/ho-tro/phieu/<%= p.maPhieu %>"><%= p.trangThai === 'Mo' ? 'Trả lời' : 'Xem' %></a></td></tr><% }) %>
+      </tbody></table></div><% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/cuoi') %>

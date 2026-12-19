@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="<%= ngonNgu %>">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= tieuDe %> · HomestayX</title>
+<meta name="color-scheme" content="light dark">
+<script src="/js/theme.js"></script>
+<link rel="icon" href="/img/rooms/mac-dinh.svg">
+<link rel="stylesheet" href="/vendor/bootstrap.min.css">
+<link rel="stylesheet" href="/vendor/bootstrap-icons.min.css">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-hx">
+  <div class="container">
+    <a class="navbar-brand" href="/">HomestayX<small>.com</small></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto">
+        <% if (dangNhap && dangNhap.vaiTro === 'KhachHang') { %>
+          <li class="nav-item"><a class="nav-link" href="/don-cua-toi"><%= t('nav.donCuaToi') %></a></li>
+          <li class="nav-item"><a class="nav-link" href="/doi-tac"><%= t('nav.doiTac') %></a></li>
+          <li class="nav-item"><a class="nav-link" href="/ho-tro"><%= t('nav.hoTro') %><% if (soTinMoi > 0) { %> <span class="cham cham-dong"><%= soTinMoi %></span><% } %></a></li>
+        <% } else if (dangNhap && dangNhap.vaiTro === 'ChuHomestay') { %>
+          <li class="nav-item"><a class="nav-link" href="/chu"><%= t('nav.tongQuan') %></a></li>
+          <li class="nav-item"><a class="nav-link" href="/chu/don"><%= t('nav.donDat') %></a></li>
+          <li class="nav-item"><a class="nav-link" href="/chu/phong"><%= t('nav.phongGia') %></a></li>
+          <li class="nav-item"><a class="nav-link" href="/chu/homestay"><%= t('nav.homestay') %></a></li>
+          <li class="nav-item"><a class="nav-link" href="/bao-cao"><%= t('nav.baoCao') %></a></li>
+          <li class="nav-item"><a class="nav-link" href="/ho-tro"><%= t('nav.hoTro') %><% if (soTinMoi > 0) { %> <span class="cham cham-dong"><%= soTinMoi %></span><% } %></a></li>
+        <% } else if (dangNhap && dangNhap.vaiTro === 'QuanTriVien') { %>
+          <li class="nav-item"><a class="nav-link" href="/admin"><%= t('nav.tongQuan') %></a></li>
+          <li class="nav-item"><a class="nav-link" href="/admin/doi-tac"><%= t('nav.donDoiTac') %></a></li>
+          <li class="nav-item"><a class="nav-link" href="/admin/chu"><%= t('nav.chuHomestay') %></a></li>
+          <li class="nav-item"><a class="nav-link" href="/admin/diem-den"><%= t('nav.diaDiem') %></a></li>
+          <li class="nav-item"><a class="nav-link" href="/admin/danh-gia"><%= t('nav.danhGia') %></a></li>
+          <li class="nav-item"><a class="nav-link chuong-chu" href="/admin/ho-tro"><%= t('nav.hoTro') %><% if (soTinMoi > 0) { %> <span class="cham cham-dong"><%= soTinMoi %></span><% } %></a></li>
+        <% } else if (!dangNhap) { %>
+          <li class="nav-item"><a class="nav-link" href="/doi-tac"><%= t('nav.doiTac') %></a></li>
+          <li class="nav-item"><a class="nav-link" href="/ho-tro"><%= t('nav.hoTro') %><% if (soTinMoi > 0) { %> <span class="cham cham-dong"><%= soTinMoi %></span><% } %></a></li>
+        <% } %>
+      </ul>
+      <ul class="navbar-nav align-items-lg-center gap-lg-1">
+        <li class="nav-item"><button type="button" class="nut-theme" data-theme-toggle aria-pressed="false" aria-label="<%= t('nav.giaoDien') %>" title="<%= t('nav.giaoDien') %>"><i class="bi bi-moon-stars"></i><i class="bi bi-sun"></i></button></li>
+        <li class="nav-item dropdown">
+          <button class="nav-link dropdown-toggle chon-nho" data-bs-toggle="dropdown" aria-expanded="false" aria-label="<%= t('nav.tienTe') %>"><%= tienTe %></button>
+          <form method="post" action="/cai-dat" class="dropdown-menu dropdown-menu-end"><input type="hidden" name="_csrf" value="<%= csrf %>">
+            <% ['VND','USD'].forEach(m => { %><button class="dropdown-item <%= m === tienTe ? 'active' : '' %>" name="tienTe" value="<%= m %>"><%= m %></button><% }) %>
+          </form>
+        </li>
+        <li class="nav-item dropdown">
+          <button class="nav-link dropdown-toggle chon-nho" data-bs-toggle="dropdown" aria-expanded="false" aria-label="<%= t('nav.ngonNgu') %>"><i class="bi bi-globe2"></i> <%= ngonNgu.toUpperCase() %></button>
+          <form method="post" action="/cai-dat" class="dropdown-menu dropdown-menu-end"><input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="dropdown-item <%= ngonNgu === 'vi' ? 'active' : '' %>" name="ngonNgu" value="vi">Tiếng Việt</button>
+            <button class="dropdown-item <%= ngonNgu === 'en' ? 'active' : '' %>" name="ngonNgu" value="en">English</button>
+          </form>
+        </li>
+        <% if (dangNhap) { %>
+          <li class="nav-item"><a class="nav-link chuong" href="/thong-bao" aria-label="Thông báo"><i class="bi bi-bell fs-5"></i><% if (soThongBao > 0) { %><span class="cham"><%= soThongBao %></span><% } %></a></li>
+          <li class="nav-item"><span class="nav-link text-muted small"><%= dangNhap.hoTen %></span></li>
+          <li class="nav-item"><form method="post" action="/dang-xuat" class="d-inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-vien btn-sm"><%= t('nav.dangXuat') %></button></form></li>
+        <% } else { %>
+          <li class="nav-item"><a class="nav-link" href="/dang-ky"><%= t('nav.dangKy') %></a></li>
+          <li class="nav-item"><a class="btn btn-vien btn-sm" href="/dang-nhap"><%= t('nav.dangNhap') %></a></li>
+        <% } %>
+      </ul>
+    </div>
+  </div>
+</nav>
+<main>
+<div class="container mt-3">
+  <% (flash || []).forEach(f => { %>
+    <div class="alert alert-<%= f.loai === 'loi' ? 'danger' : f.loai === 'thanhCong' ? 'success' : 'info' %> alert-dismissible fade show" role="alert"><%= f.noiDung %><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button></div>
+  <% }) %>
+</div>

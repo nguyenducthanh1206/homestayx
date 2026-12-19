@@ -1,0 +1,19 @@
+<%- include('../partials/dau') %>
+<div class="container py-4"><div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+  <div class="the p-4">
+    <h1 class="h3 mb-3">Tạo tài khoản</h1>
+    <form method="post" action="/dang-ky" novalidate>
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label" for="hoTen">Họ và tên</label><input class="form-control" id="hoTen" name="hoTen" required value="<%= f.hoTen || '' %>"></div>
+        <div class="col-md-7"><label class="form-label" for="email">Email</label><input class="form-control" id="email" name="email" type="email" required value="<%= f.email || '' %>"></div>
+        <div class="col-md-5"><label class="form-label" for="soDienThoai">Số điện thoại</label><input class="form-control" id="soDienThoai" name="soDienThoai" required value="<%= f.soDienThoai || '' %>"></div>
+        <div class="col-md-6"><label class="form-label" for="matKhau">Mật khẩu</label><input class="form-control" id="matKhau" name="matKhau" type="password" required autocomplete="new-password"><div class="form-text">Tối thiểu 8 ký tự, gồm chữ và số.</div></div>
+        <div class="col-md-6"><label class="form-label" for="nhapLaiMatKhau">Nhập lại mật khẩu</label><input class="form-control" id="nhapLaiMatKhau" name="nhapLaiMatKhau" type="password" required autocomplete="new-password"></div>
+      </div>
+      <button class="btn btn-dat w-100 mt-4">Đăng ký</button>
+      <p class="small text-muted mt-3 mb-0">Muốn đăng homestay của bạn? Sau khi có tài khoản, hãy gửi <a href="/doi-tac">đơn đăng ký đối tác</a>.</p>
+    </form>
+  </div>
+</div></div></div>
+<%- include('../partials/cuoi') %>

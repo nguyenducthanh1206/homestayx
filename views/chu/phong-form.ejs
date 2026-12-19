@@ -1,0 +1,45 @@
+<%- include('../partials/dau') %>
+<div class="container py-3"><div class="row justify-content-center"><div class="col-lg-9"><div class="the p-4">
+  <h1 class="h3 mb-3"><%= moi ? 'Thêm phòng' : 'Sửa phòng' %></h1>
+  <form method="post" action="<%= moi ? '/chu/phong/them' : '/chu/phong/' + p.maPhong + '/sua' %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="form-label" for="maHomestay">Homestay</label><select class="form-select" id="maHomestay" name="maHomestay" <%= moi ? '' : 'readonly' %>><% homestays.forEach(h => { %><option value="<%= h.maHomestay %>" <%= h.maHomestay === p.maHomestay ? 'selected' : '' %>><%= h.tenHomestay %></option><% }) %></select></div>
+      <div class="col-md-6"><label class="form-label" for="tenPhong">Tên phòng</label><input class="form-control" id="tenPhong" name="tenPhong" required value="<%= p.tenPhong %>"></div>
+      <div class="col-md-4"><label class="form-label" for="loaiPhong">Loại phòng</label><input class="form-control" id="loaiPhong" name="loaiPhong" required value="<%= p.loaiPhong %>"></div>
+      <div class="col-md-4"><label class="form-label" for="sucChua">Sức chứa</label><input class="form-control" type="number" min="1" max="50" id="sucChua" name="sucChua" required value="<%= p.sucChua %>"></div>
+      <div class="col-md-4"><label class="form-label" for="trangThai">Trạng thái</label><select class="form-select" id="trangThai" name="trangThai"><% [['HoatDong','Hoạt động'],['BaoTri','Bảo trì'],['NgungKinhDoanh','Ngừng kinh doanh']].forEach(o => { %><option value="<%= o[0] %>" <%= p.trangThai === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %></select></div>
+      <div class="col-12"><label class="form-label" for="moTa">Mô tả</label><textarea class="form-control" id="moTa" name="moTa" rows="3"><%= p.moTa || '' %></textarea></div>
+      <div class="col-12">
+        <label class="form-label">Ảnh và video phòng</label>
+        <div id="kho-anh" data-csrf="<%= csrf %>" data-toi-da="12">
+          <ul id="ds-anh" class="ds-anh">
+            <% (p.danhSachAnh || []).forEach(a => { %><li class="muc-anh" draggable="true" data-url="<%= a %>"><input type="hidden" name="anh" value="<%= a %>">
+              <% if (laVideo(a)) { %><video src="<%= a %>" muted preload="metadata"></video><span class="loai-video"><i class="bi bi-play-circle"></i> Video</span><% } else { %><img src="<%= a %>" alt=""><% } %>
+              <span class="nhan-bia">Ảnh bìa</span>
+              <span class="nut-anh"><button type="button" data-lui title="Đưa lên trước" aria-label="Đưa lên trước"><i class="bi bi-arrow-left"></i></button><button type="button" data-bia title="Đặt làm ảnh bìa" aria-label="Đặt làm ảnh bìa"><i class="bi bi-star"></i></button><button type="button" data-toi title="Đưa ra sau" aria-label="Đưa ra sau"><i class="bi bi-arrow-right"></i></button><button type="button" data-xoa title="Xóa" aria-label="Xóa"><i class="bi bi-x-lg"></i></button></span></li><% }) %>
+          </ul>
+          <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+            <label class="btn btn-vien btn-sm mb-0"><i class="bi bi-upload"></i> Tải ảnh hoặc video lên<input type="file" id="chon-tep" multiple accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" hidden></label>
+            <span class="small text-muted">Ảnh JPG, PNG, WebP, GIF tối đa 15 MB; video MP4, WebM tối đa 40 MB; tối đa 12 mục. Mục đầu tiên là ảnh bìa, kéo thả hoặc dùng mũi tên để sắp xếp.</span>
+          </div>
+          <div id="loi-anh" class="alert alert-danger py-2 px-3 small mt-2 mb-0" role="alert" hidden></div>
+          <div id="loi-bia" class="small text-danger mt-1"></div>
+        </div>
+      </div>
+    </div>
+    <h2 class="h5 mt-4">Bảng giá theo đêm</h2>
+    <p class="small text-muted">Bắt buộc có giá ngày thường (để trống ngày áp dụng). Giá ngày lễ cần khoảng ngày áp dụng. Cuối tuần tính cho đêm thứ Sáu và thứ Bảy.</p>
+    <table class="bang"><thead><tr><th>Loại ngày</th><th>Giá/đêm (đ)</th><th>Áp dụng từ</th><th>Đến</th><th></th></tr></thead><tbody id="dong-gia">
+      <% bangGia.forEach(b => { %><tr>
+        <td><select class="form-select" name="bg_loai"><% ['NgayThuong','CuoiTuan','NgayLe'].forEach(l => { %><option value="<%= l %>" <%= b.loaiNgay === l ? 'selected' : '' %>><%= NHAN_LOAI_NGAY[l] %></option><% }) %></select></td>
+        <td><input class="form-control" type="number" min="1" step="1" name="bg_gia" value="<%= b.giaTien %>"></td>
+        <td><input class="form-control" type="date" name="bg_tu" value="<%= b.ngayApDungTu || '' %>"></td>
+        <td><input class="form-control" type="date" name="bg_den" value="<%= b.ngayApDungDen || '' %>"></td>
+        <td><button type="button" class="btn btn-vien btn-sm" data-xoa-dong aria-label="Xóa dòng">×</button></td></tr><% }) %>
+    </tbody></table>
+    <button type="button" class="btn btn-vien btn-sm mt-2" data-them-dong="#dong-gia">+ Thêm dòng giá</button>
+    <div class="mt-4 d-flex gap-2"><button class="btn btn-dat">Lưu</button><a class="btn btn-vien" href="/chu/phong">Hủy</a></div>
+  </form>
+</div></div></div></div>
+<%- include('../partials/cuoi') %>

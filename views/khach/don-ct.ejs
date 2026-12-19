@@ -1,0 +1,77 @@
+<%- include('../partials/dau') %>
+<% const d = ct.don; const xt = ct.xemTruocHuy; %>
+<div class="container py-3">
+  <a href="/don-cua-toi" class="small">← Đơn của tôi</a>
+  <div class="d-flex flex-wrap justify-content-between align-items-center mt-1 mb-3 gap-2">
+    <h1 class="h3 mb-0">Đơn <%= d.maDon %> <%- include('../partials/nhan-tt', { tt: d.trangThai }) %></h1>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <% if (d.trangThai === 'HoanTat') { %>
+      <div class="the p-4 mb-4">
+        <h2 class="h5">Đánh giá homestay</h2>
+        <% if (danhGia) { %>
+          <p class="mb-1"><span class="diem"><%= diem(danhGia.diem) %></span> <%= danhGia.nhanXet || '' %></p>
+          <p class="small text-muted mb-0">Bạn đã đánh giá đơn này.</p>
+        <% } else { %>
+          <form method="post" action="/don/<%= d.maDon %>/danh-gia" class="row g-2">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <div class="col-4"><label class="form-label" for="diem">Điểm (1–10)</label><select class="form-select" id="diem" name="diem"><% for (let i = 10; i >= 1; i--) { %><option value="<%= i %>"><%= i %></option><% } %></select></div>
+            <div class="col-12"><label class="form-label" for="nhanXet">Nhận xét</label><textarea class="form-control" id="nhanXet" name="nhanXet" rows="3" maxlength="1000"></textarea></div>
+            <div class="col-12"><button class="btn btn-ngoc">Gửi đánh giá</button></div>
+          </form>
+        <% } %>
+      </div>
+      <% } %>
+      <div class="the p-4 mb-4">
+        <h2 class="h5"><%= ct.phong.tenPhong %> · <%= ct.homestay.tenHomestay %></h2>
+        <div class="text-muted small mb-3"><%= ct.homestay.diaChi %>, <%= ct.homestay.tinhThanh %></div>
+        <dl class="row mb-0">
+          <dt class="col-5">Nhận phòng</dt><dd class="col-7"><%= ngay(d.ngayNhan) %> từ <%= ct.homestay.gioNhanPhong %></dd>
+          <dt class="col-5">Trả phòng</dt><dd class="col-7"><%= ngay(d.ngayTra) %> trước <%= ct.homestay.gioTraPhong %> (<%= d.soDem() %> đêm)</dd>
+          <dt class="col-5">Số khách</dt><dd class="col-7"><%= d.soKhach %></dd>
+          <dt class="col-5">Tổng tiền</dt><dd class="col-7 gia"><%= tien(d.tongTien) %></dd>
+          <dt class="col-5">Tiền cọc (30%)</dt><dd class="col-7"><%= tien(d.tienCoc) %></dd>
+          <dt class="col-5">Đã thanh toán</dt><dd class="col-7"><%= tien(ct.daThanhToan) %></dd>
+          <% if (d.lyDoHuy) { %><dt class="col-5">Lý do hủy</dt><dd class="col-7"><%= d.lyDoHuy %></dd><% } %>
+        </dl>
+      </div>
+      <% if (d.trangThai === 'DaXacNhan') { %>
+      <div class="the p-4 mb-4">
+        <h2 class="h5">Đặt cọc <%= tien(d.tienCoc) %></h2>
+        <p class="text-muted small">Đơn đã được chủ xác nhận. Đặt cọc để đơn có hiệu lực.</p>
+        <form method="post" action="/don/<%= d.maDon %>/thanh-toan">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="form-check"><input class="form-check-input" type="radio" name="phuongThuc" id="pt1" value="CongThanhToan" checked><label class="form-check-label" for="pt1">Thanh toán trực tuyến qua cổng thanh toán (VNPay)</label></div>
+          <div class="form-check mb-2"><input class="form-check-input" type="radio" name="phuongThuc" id="pt2" value="ChuyenKhoan"><label class="form-check-label" for="pt2">Chuyển khoản ngân hàng, chủ homestay đối chiếu sao kê</label></div>
+          <input class="form-control mb-3" name="maThamChieu" placeholder="Mã giao dịch / nội dung chuyển khoản (chỉ khi chuyển khoản)">
+          <button class="btn btn-dat">Tiếp tục thanh toán</button>
+        </form>
+      </div>
+      <% } %>
+      <% if (d.choPhepHuyDoi()) { %>
+      <div class="the p-4 mb-4">
+        <h2 class="h5">Đổi ngày / số khách</h2>
+        <form method="post" action="/don/<%= d.maDon %>/doi" class="row g-2">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="col-md-4"><label class="form-label">Nhận phòng</label><input class="form-control" type="date" name="ngayNhan" min="<%= homNay %>" value="<%= d.ngayNhan %>"></div>
+          <div class="col-md-4"><label class="form-label">Trả phòng</label><input class="form-control" type="date" name="ngayTra" min="<%= homNay %>" value="<%= d.ngayTra %>"></div>
+          <div class="col-md-2"><label class="form-label">Khách</label><input class="form-control" type="number" min="1" name="soKhach" value="<%= d.soKhach %>"></div>
+          <div class="col-md-2 d-grid align-items-end"><button class="btn btn-ngoc">Đổi</button></div>
+        </form>
+        <hr>
+        <h2 class="h5 text-danger">Hủy đơn</h2>
+        <% if (xt) { %><p class="small mb-2"><% if (xt.tienCocDaThu > 0) { %>Còn <b><%= xt.soNgayTruoc %></b> ngày đến ngày nhận phòng: hoàn <b><%= xt.tyLeHoan %>%</b> cọc = <b class="gia"><%= tien(xt.soTienHoan) %></b>.<% } else { %>Đơn chưa đặt cọc nên hủy không phát sinh phí.<% } %></p><% } %>
+        <form method="post" action="/don/<%= d.maDon %>/huy" class="d-flex gap-2"><input type="hidden" name="_csrf" value="<%= csrf %>"><input class="form-control" name="lyDo" placeholder="Lý do (không bắt buộc)"><button class="btn btn-outline-danger text-nowrap" data-xac-nhan="Bạn chắc chắn muốn hủy đơn này?">Hủy đơn</button></form>
+      </div>
+      <% } %>
+    </div>
+    <div class="col-lg-5">
+      <div class="the p-4 mb-4"><h2 class="h5">Lịch sử trạng thái</h2>
+        <ul class="dong-thoi-gian mt-3"><% ct.lichSu.forEach(l => { %><li><b><%= NHAN_TRANG_THAI_DON[l.trangThaiMoi] %></b><div class="small text-muted"><%= gio(l.thoiDiem) %></div><div class="small"><%= l.ghiChu %></div></li><% }) %></ul></div>
+      <div class="the p-4"><h2 class="h5">Giao dịch</h2>
+        <% if (!ct.giaoDich.length) { %><p class="text-muted small mb-0">Chưa có giao dịch.</p><% } else { %><table class="bang"><tbody><% ct.giaoDich.forEach(g => { %><tr><td><%= {DatCoc:'Đặt cọc',ThanhToanConLai:'Thanh toán còn lại',HoanTien:'Hoàn tiền'}[g.loaiGiaoDich] %><div class="small text-muted"><%= gio(g.thoiDiem) %></div></td><td class="text-end"><%= tien(g.soTien) %><div class="small <%= g.trangThai === 'ThanhCong' ? 'text-success' : g.trangThai === 'ThatBai' ? 'text-danger' : 'text-warning' %>"><%= {ThanhCong:'Thành công',ThatBai:'Thất bại',ChoXuLy:'Chờ xử lý'}[g.trangThai] %></div></td></tr><% }) %></tbody></table><% } %></div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/cuoi') %>

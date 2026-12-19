@@ -1,0 +1,9 @@
+<a class="the-hs the" href="/homestay/<%= h.homestay.maHomestay %>">
+  <img src="<%= h.anh %>" alt="<%= h.homestay.tenHomestay %>" loading="lazy">
+  <div class="p-3">
+    <h3 class="h6 mb-1"><%= h.homestay.tenHomestay %></h3>
+    <div class="small text-muted mb-2"><i class="bi bi-geo-alt"></i> <%= h.homestay.tinhThanh %></div>
+    <div class="small mb-2"><%- include('diem', { soDanhGia: h.soDanhGia, diemTb: h.diemTb }) %></div>
+    <% if (h.giaTu) { %><div class="gia"><small class="text-muted fw-normal"><%= t('gia.tu') %></small> <%= tienHT(h.giaTu) %> <small class="text-muted fw-normal"><%= t('gia.dem') %></small></div><% } %>
+  </div>
+</a>

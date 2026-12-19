@@ -1,0 +1,21 @@
+<%- include('../partials/dau') %>
+<div class="container py-3"><a class="small" href="/admin/doi-tac">← Đơn đối tác</a>
+  <h1 class="h3 mt-1 mb-3">Đơn <%= don.maDon %> <%- include('../partials/nhan-tt', { tt: don.trangThai }) %></h1>
+  <div class="row g-4"><div class="col-lg-7"><div class="the p-4">
+    <dl class="row mb-0">
+      <dt class="col-sm-4 fw-normal text-muted">Người gửi</dt><dd class="col-sm-8"><%= nguoiGui ? nguoiGui.hoTen + ' · ' + nguoiGui.email : '' %></dd>
+      <dt class="col-sm-4 fw-normal text-muted">Tên kinh doanh</dt><dd class="col-sm-8"><%= don.tenKinhDoanh %></dd>
+      <dt class="col-sm-4 fw-normal text-muted">Liên hệ</dt><dd class="col-sm-8"><%= don.soDienThoaiLienHe %></dd>
+      <dt class="col-sm-4 fw-normal text-muted">Địa chỉ</dt><dd class="col-sm-8"><%= don.diaChiKinhDoanh %></dd>
+      <dt class="col-sm-4 fw-normal text-muted">Tài khoản nhận cọc</dt><dd class="col-sm-8"><%= don.tenNganHang %> · <%= don.soTaiKhoanNH %></dd>
+      <dt class="col-sm-4 fw-normal text-muted">Giới thiệu</dt><dd class="col-sm-8"><%= don.gioiThieu || '–' %></dd>
+      <dt class="col-sm-4 fw-normal text-muted">Ngày gửi</dt><dd class="col-sm-8"><%= gio(don.ngayGui) %></dd>
+      <% if (don.lyDoTuChoi) { %><dt class="col-sm-4 fw-normal text-muted">Lý do từ chối</dt><dd class="col-sm-8"><%= don.lyDoTuChoi %></dd><% } %>
+    </dl></div></div>
+  <div class="col-lg-5"><% if (don.trangThai === 'ChoDuyet') { %><div class="the p-4">
+    <form method="post" action="/admin/doi-tac/<%= don.maDon %>" class="mb-3"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="hanhDong" value="duyet"><button class="btn btn-dat w-100">Duyệt: cấp quyền chủ homestay</button></form>
+    <form method="post" action="/admin/doi-tac/<%= don.maDon %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="hanhDong" value="tu-choi">
+      <label class="form-label" for="lyDo">Lý do từ chối</label><textarea class="form-control mb-2" id="lyDo" name="lyDo" rows="3" maxlength="500" required></textarea><button class="btn btn-vien w-100">Từ chối đơn</button></form>
+  </div><% } %></div></div>
+</div>
+<%- include('../partials/cuoi') %>

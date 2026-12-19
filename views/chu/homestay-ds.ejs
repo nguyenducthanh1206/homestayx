@@ -1,0 +1,22 @@
+<%- include('../partials/dau') %>
+<div class="container py-3">
+  <h1 class="h3 mb-3">Homestay của tôi</h1>
+  <% ds.forEach(h => { %>
+  <div class="the p-4 mb-3"><form method="post" action="/chu/homestay/<%= h.maHomestay %>"><input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h5 mb-0"><%= h.tenHomestay %> <span class="small text-muted"><%= h.maHomestay %></span></h2><a class="btn btn-vien btn-sm" href="/chu/homestay/<%= h.maHomestay %>/chinh-sach">Chính sách hủy</a></div>
+    <div class="row g-2">
+      <div class="col-md-4"><label class="form-label">Tên</label><input class="form-control" name="tenHomestay" value="<%= h.tenHomestay %>" required></div>
+      <div class="col-md-5"><label class="form-label">Địa chỉ</label><input class="form-control" name="diaChi" value="<%= h.diaChi %>" required></div>
+      <div class="col-md-3"><label class="form-label">Địa điểm</label><select class="form-select" name="tinhThanh" required><% diemDen.forEach(x => { %><option <%= x === h.tinhThanh ? 'selected' : '' %>><%= x %></option><% }) %></select></div>
+      <div class="col-md-2"><label class="form-label">Giờ nhận</label><input class="form-control" name="gioNhanPhong" value="<%= h.gioNhanPhong %>" pattern="([01]\d|2[0-3]):[0-5]\d"></div>
+      <div class="col-md-2"><label class="form-label">Giờ trả</label><input class="form-control" name="gioTraPhong" value="<%= h.gioTraPhong %>" pattern="([01]\d|2[0-3]):[0-5]\d"></div>
+      <div class="col-md-6"><label class="form-label">Mô tả</label><input class="form-control" name="moTa" value="<%= h.moTa || '' %>"></div>
+      <div class="col-md-2 d-grid align-items-end"><button class="btn btn-ngoc">Lưu</button></div>
+    </div></form></div>
+  <% }) %>
+  <div class="the p-4"><h2 class="h5">Thêm homestay mới</h2>
+    <form method="post" action="/chu/homestay/them" class="row g-2"><input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="col-md-4"><input class="form-control" name="tenHomestay" placeholder="Tên homestay" required></div><div class="col-md-5"><input class="form-control" name="diaChi" placeholder="Địa chỉ" required></div><div class="col-md-3"><select class="form-select" name="tinhThanh" required aria-label="Địa điểm"><option value="" disabled selected>Chọn địa điểm</option><% diemDen.forEach(x => { %><option><%= x %></option><% }) %></select></div>
+      <div class="col-12"><input class="form-control" name="moTa" placeholder="Mô tả ngắn"></div><div class="col-12"><button class="btn btn-dat">Tạo homestay</button></div></form></div>
+</div>
+<%- include('../partials/cuoi') %>

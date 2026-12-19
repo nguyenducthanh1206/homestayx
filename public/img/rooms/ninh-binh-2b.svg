@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"><defs><filter id="hx"><feColorMatrix type="hueRotate" values="-38"/></filter></defs><g filter="url(#hx)">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe9ee"/><stop offset="1" stop-color="#f1e3c8"/></linearGradient></defs>
+<rect width="800" height="600" fill="url(#s)"/>
+<circle cx="216" cy="120" r="58" fill="#fffbe8" opacity=".9"/>
+<polygon points="0,600 0,281 40,295 80,282 120,305 160,320 200,292 240,303 280,307 320,305 360,290 400,306 440,316 480,306 520,320 560,276 600,317 640,262 680,289 720,281 760,303 800,323 800,600" fill="#9db7a2"/>
+<polygon points="0,600 0,353 40,354 80,364 120,348 160,372 200,398 240,378 280,349 320,354 360,379 400,359 440,340 480,385 520,388 560,368 600,352 640,369 680,387 720,399 760,396 800,370 800,600" fill="#6e9a62"/>
+<polygon points="0,600 0,434 40,463 80,445 120,459 160,449 200,455 240,442 280,430 320,470 360,448 400,459 440,456 480,432 520,447 560,435 600,459 640,469 680,456 720,433 760,440 800,439 800,600" fill="#3f6b3a"/>
+<rect x="298" y="400" width="170" height="100" fill="#fff6e8" stroke="#5a3a24" stroke-width="3"/>
+<polygon points="284,400 383,338 482,400" fill="#b4472f" stroke="#5a3a24" stroke-width="3"/>
+<rect x="366" y="438" width="34" height="62" fill="#7a4a2c"/><rect x="316" y="428" width="30" height="28" fill="#ffd77a"/><rect x="420" y="428" width="30" height="28" fill="#ffd77a"/>
+<path d="M0 360 Q200 320 400 360 T800 360" fill="none" stroke="#e8f0c8" stroke-opacity=".6" stroke-width="5"/>
+<path d="M0 386 Q200 346 400 386 T800 386" fill="none" stroke="#e8f0c8" stroke-opacity=".6" stroke-width="5"/>
+<path d="M0 412 Q200 372 400 412 T800 412" fill="none" stroke="#e8f0c8" stroke-opacity=".6" stroke-width="5"/>
+<path d="M0 438 Q200 398 400 438 T800 438" fill="none" stroke="#e8f0c8" stroke-opacity=".6" stroke-width="5"/>
+<path d="M0 464 Q200 424 400 464 T800 464" fill="none" stroke="#e8f0c8" stroke-opacity=".6" stroke-width="5"/>
+</g></svg>

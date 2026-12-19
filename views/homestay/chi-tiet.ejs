@@ -1,0 +1,35 @@
+<%- include('../partials/dau') %>
+<% const h = the.homestay; %>
+<div class="container py-4">
+  <div class="small text-muted"><i class="bi bi-geo-alt"></i> <%= h.diaChi %>, <%= h.tinhThanh %></div>
+  <h1 class="mt-1 mb-2"><%= h.tenHomestay %></h1>
+  <div class="mb-3"><%- include('../partials/diem', { soDanhGia: the.soDanhGia, diemTb: the.diemTb }) %></div>
+  <p class="text-muted mb-1"><%= h.moTa %></p>
+  <p class="small text-muted"><%= t('hs.nhanTra', { a: h.gioNhanPhong, b: h.gioTraPhong }) %></p>
+  <% if (!dangNhap) { %><a class="btn btn-vien btn-sm" href="/dang-nhap"><i class="bi bi-chat-dots"></i> Đăng nhập để nhắn tin cho chủ nhà</a>
+  <% } else if (dangNhap.vaiTro === 'KhachHang') { %><form method="post" action="/tin-nhan/chu/<%= h.maHomestay %>" class="d-inline" data-chat-chu="<%= h.maHomestay %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-vien btn-sm"><i class="bi bi-chat-dots"></i> Nhắn tin cho chủ nhà</button></form><% } %>
+
+  <h2 class="mt-4 mb-3"><%= t('hs.phong') %></h2>
+  <div class="row g-4"><% dsPhong.forEach(k => { %><%- include('../partials/the-phong', { k: { phong: k.phong, homestay: k.homestay, giaTu: k.giaTu }, dk: null }) %><% }) %></div>
+  <% if (tienTe !== 'VND') { %><p class="small text-muted mt-3 mb-0"><%= t('gia.luuY') %></p><% } %>
+
+  <div class="row g-4 mt-2">
+    <div class="col-lg-7">
+      <h2 class="mb-3" id="danh-gia"><%= t('dg.tieuDe') %></h2>
+      <% if (!danhGia.length) { %><p class="text-muted"><%= t('dg.chua') %></p><% } %>
+      <% danhGia.forEach(x => { %><%- include('../partials/danh-gia-khoi', { x, maChu: h.maChuHomestay, quayLai: '/homestay/' + h.maHomestay + '?trang=' + trang }) %><% }) %>
+      <% if (soTrang > 1) { %>
+      <nav class="d-flex gap-2 align-items-center mt-3 small" aria-label="Trang đánh giá">
+        <% if (trang > 1) { %><a class="btn btn-vien btn-sm" href="?trang=<%= trang - 1 %>#danh-gia">← Trước</a><% } %>
+        <span class="text-muted">Trang <%= trang %> / <%= soTrang %> · <%= t('dg.n', { n: tongDanhGia }) %></span>
+        <% if (trang < soTrang) { %><a class="btn btn-vien btn-sm" href="?trang=<%= trang + 1 %>#danh-gia">Sau →</a><% } %>
+      </nav>
+      <% } %>
+    </div>
+    <div class="col-lg-5">
+      <h2 class="mb-3"><%= t('hs.chinhSach') %></h2>
+      <ul class="the p-3 ps-5 mb-0"><% chinhSach.slice().reverse().forEach(c => { %><li><%= c.moTa %></li><% }) %></ul>
+    </div>
+  </div>
+</div>
+<%- include('../partials/cuoi') %>

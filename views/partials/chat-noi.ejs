@@ -1,0 +1,19 @@
+<%# Hộp chat khách ↔ chủ homestay (góc phải dưới, kiểu Messenger). Chỉ dành cho khách và chủ homestay; chat hỗ trợ nằm ở trang Hỗ trợ. %>
+<div id="hop-chat" class="hop-chat" data-csrf="<%= csrf %>" data-chua-doc="<%= soTinChat %>" data-la-khach="<%= dangNhap.vaiTro === 'KhachHang' ? '1' : '' %>">
+  <section class="hc-bang" id="hc-bang" hidden aria-label="Tin nhắn">
+    <header class="hc-dau">
+      <button type="button" class="hc-nut hc-quay" id="hc-quay" aria-label="Về danh sách" hidden><i class="bi bi-arrow-left"></i></button>
+      <div class="hc-tieu-de"><strong id="hc-tieu-de">Tin nhắn</strong><div class="small text-muted" id="hc-phu"></div></div>
+      <a class="hc-nut" id="hc-xem" href="#" hidden title="Xem homestay" aria-label="Xem homestay"><i class="bi bi-house-door"></i></a>
+      <button type="button" class="hc-nut" id="hc-dong" aria-label="Thu nhỏ"><i class="bi bi-dash-lg"></i></button>
+    </header>
+    <div class="hc-ds" id="hc-ds" role="list"></div>
+    <div class="hc-tin" id="hc-tin" role="log" aria-live="polite" hidden></div>
+    <form class="hc-gui" id="hc-gui" hidden>
+      <textarea class="form-control" id="hc-nd" rows="1" maxlength="1000" placeholder="Nhập tin nhắn…" aria-label="Tin nhắn"></textarea>
+      <button class="btn btn-dat btn-sm" type="submit">Gửi</button>
+    </form>
+    <div class="small text-danger px-3 pb-2" id="hc-loi" role="alert" hidden></div>
+  </section>
+  <button type="button" class="hc-bong" id="hc-bong" aria-label="Mở hộp chat" aria-expanded="false"><i class="bi bi-chat-dots"></i><span class="hc-cham" id="hc-cham" <%= soTinChat > 0 ? '' : 'hidden' %>><%= soTinChat %></span></button>
+</div>

@@ -1,0 +1,9 @@
+<%- include('../partials/dau') %>
+<div class="container py-3">
+  <h1 class="h3 mb-3">Đơn của tôi</h1>
+  <% if (!ds.length) { %><div class="the p-5 text-center text-muted">Bạn chưa có đơn đặt phòng. <a href="/phong">Tìm phòng ngay</a></div><% } else { %>
+  <div class="the" style="overflow-x:auto"><table class="bang"><thead><tr><th>Mã đơn</th><th>Phòng</th><th>Nhận – Trả</th><th class="text-end">Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+    <% ds.forEach(x => { %><tr><td><b><%= x.don.maDon %></b></td><td><%= x.phong.tenPhong %><div class="small text-muted"><%= x.homestay.tenHomestay %></div></td><td><%= ngay(x.don.ngayNhan) %> – <%= ngay(x.don.ngayTra) %></td><td class="text-end"><%= tien(x.don.tongTien) %></td><td><%- include('../partials/nhan-tt', { tt: x.don.trangThai }) %></td><td><a class="btn btn-vien btn-sm" href="/don/<%= x.don.maDon %>">Chi tiết</a></td></tr><% }) %>
+  </tbody></table></div><% } %>
+</div>
+<%- include('../partials/cuoi') %>

@@ -1,0 +1,40 @@
+<%- include('../partials/dau') %>
+<% const d = ct.don; const cho = ct.giaoDich.filter(g => g.phuongThuc === 'ChuyenKhoan' && g.loaiGiaoDich === 'DatCoc' && g.trangThai === 'ChoXuLy'); %>
+<div class="container py-3">
+  <a href="/chu/don" class="small">← Đơn đặt phòng</a>
+  <h1 class="h3 mt-1 mb-3">Đơn <%= d.maDon %> <%- include('../partials/nhan-tt', { tt: d.trangThai }) %></h1>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="the p-4 mb-4"><dl class="row mb-0">
+        <dt class="col-5">Khách</dt><dd class="col-7"><%= ct.khach.hoTen %> · <%= ct.khach.soDienThoai %></dd>
+        <dt class="col-5">Phòng</dt><dd class="col-7"><%= ct.phong.tenPhong %> (<%= ct.homestay.tenHomestay %>)</dd>
+        <dt class="col-5">Nhận – Trả</dt><dd class="col-7"><%= ngay(d.ngayNhan) %> – <%= ngay(d.ngayTra) %> (<%= d.soDem() %> đêm)</dd>
+        <dt class="col-5">Số khách</dt><dd class="col-7"><%= d.soKhach %> / <%= ct.phong.sucChua %></dd>
+        <dt class="col-5">Tổng tiền</dt><dd class="col-7 gia"><%= tien(d.tongTien) %></dd>
+        <dt class="col-5">Cọc yêu cầu</dt><dd class="col-7"><%= tien(d.tienCoc) %></dd>
+        <dt class="col-5">Đã thu / Còn lại</dt><dd class="col-7"><%= tien(ct.daThanhToan) %> / <%= tien(ct.conLai) %></dd>
+        <% if (d.lyDoHuy) { %><dt class="col-5">Lý do hủy</dt><dd class="col-7"><%= d.lyDoHuy %></dd><% } %>
+      </dl></div>
+      <div class="the p-4">
+        <h2 class="h5">Thao tác</h2>
+        <% if (d.trangThai === 'ChoXacNhan') { %>
+          <form method="post" action="/chu/don/<%= d.maDon %>/xac-nhan" class="mb-3"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-ngoc">Xác nhận đơn</button></form>
+          <form method="post" action="/chu/don/<%= d.maDon %>/tu-choi" class="d-flex gap-2"><input type="hidden" name="_csrf" value="<%= csrf %>"><input class="form-control" name="lyDo" placeholder="Lý do từ chối" required><button class="btn btn-outline-danger text-nowrap">Từ chối</button></form>
+        <% } else if (d.trangThai === 'DaXacNhan') { %>
+          <% cho.forEach(g => { %><div class="alert alert-warning">Khách báo đã chuyển khoản <b><%= tien(g.soTien) %></b>, mã tham chiếu <b><%= g.maThamChieu %></b>. Hãy đối chiếu sao kê.
+            <div class="d-flex gap-2 mt-2"><% ['chap-nhan', 'tu-choi'].forEach(h => { %><form method="post" action="/chu/giao-dich/<%= g.maGiaoDich %>/<%= h %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="quayLai" value="/chu/don/<%= d.maDon %>"><button class="btn btn-sm <%= h === 'chap-nhan' ? 'btn-ngoc' : 'btn-vien' %>"><%= h === 'chap-nhan' ? 'Đã nhận tiền' : 'Chưa thấy tiền' %></button></form><% }) %></div></div><% }) %>
+          <% if (!cho.length) { %><p class="text-muted mb-0">Đang chờ khách đặt cọc.</p><% } %>
+        <% } else if (d.trangThai === 'DaCoc_DaThanhToan') { %>
+          <div class="d-flex flex-wrap gap-2">
+            <form method="post" action="/chu/don/<%= d.maDon %>/nhan-phong"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-ngoc" data-xac-nhan="Xác nhận khách nhận phòng và đã thu phần còn lại <%= tien(ct.conLai) %>?">Khách nhận phòng</button></form>
+            <form method="post" action="/chu/don/<%= d.maDon %>/khong-den" class="d-flex gap-2"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-outline-danger" data-xac-nhan="Đánh dấu khách không đến? Tiền cọc sẽ được giữ lại và phòng mở bán lại.">Khách không đến</button></form>
+          </div>
+        <% } else if (d.trangThai === 'DaNhanPhong') { %>
+          <form method="post" action="/chu/don/<%= d.maDon %>/hoan-tat"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-ngoc">Khách trả phòng – hoàn tất</button></form>
+        <% } else { %><p class="text-muted mb-0">Đơn đã kết thúc, không còn thao tác.</p><% } %>
+      </div>
+    </div>
+    <div class="col-lg-5"><div class="the p-4"><h2 class="h5">Lịch sử trạng thái</h2><ul class="dong-thoi-gian mt-3"><% ct.lichSu.forEach(l => { %><li><b><%= NHAN_TRANG_THAI_DON[l.trangThaiMoi] %></b><div class="small text-muted"><%= gio(l.thoiDiem) %></div><div class="small"><%= l.ghiChu %></div></li><% }) %></ul></div></div>
+  </div>
+</div>
+<%- include('../partials/cuoi') %>

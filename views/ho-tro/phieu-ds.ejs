@@ -1,0 +1,28 @@
+<%- include('../partials/dau') %>
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h1 class="h3 mb-0">Phiếu hỗ trợ của tôi</h1>
+    <a class="btn btn-vien btn-sm" href="/ho-tro">← Trung tâm hỗ trợ</a>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="the p-4">
+        <h2 class="h5 mb-3">Gửi phiếu mới</h2>
+        <form method="post" action="/ho-tro/phieu" class="row g-3"><input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="col-12"><label class="form-label" for="chuDe">Chủ đề</label>
+            <select class="form-select" id="chuDe" name="chuDe" required><option value="">Chọn chủ đề</option><% chuDe.forEach(c => { %><option <%= f.chuDe === c ? 'selected' : '' %>><%= c %></option><% }) %></select></div>
+          <div class="col-12"><label class="form-label" for="tieuDe">Tiêu đề</label><input class="form-control" id="tieuDe" name="tieuDe" maxlength="150" required value="<%= f.tieuDe || '' %>"></div>
+          <div class="col-12"><label class="form-label" for="noiDung">Mô tả vấn đề</label><textarea class="form-control" id="noiDung" name="noiDung" rows="5" maxlength="2000" required placeholder="Nếu liên quan đến đơn đặt phòng, hãy ghi kèm mã đơn."><%= f.noiDung || '' %></textarea></div>
+          <div class="col-12"><button class="btn btn-dat">Gửi phiếu</button></div>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <% if (!ds.length) { %><div class="the p-5 text-center text-muted">Bạn chưa gửi phiếu nào.</div><% } else { %>
+      <div class="the" style="overflow-x:auto"><table class="bang"><thead><tr><th>Mã</th><th>Tiêu đề</th><th>Cập nhật</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        <% ds.forEach(p => { %><tr><td><%= p.maPhieu %></td><td><%= p.tieuDe %><div class="small text-muted"><%= p.chuDe %></div></td><td class="small"><%= gio(p.ngayCapNhat) %></td><td><%- include('../partials/nhan-phieu', { tt: p.trangThai }) %></td><td><a class="btn btn-vien btn-sm" href="/ho-tro/phieu/<%= p.maPhieu %>">Mở</a></td></tr><% }) %>
+      </tbody></table></div><% } %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/cuoi') %>

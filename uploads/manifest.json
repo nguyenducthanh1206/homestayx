@@ -1,0 +1,70 @@
+{
+  "nen": "/media/ND0001/dc9704478c3aebaf7cdd27ba.jpg",
+  "diemDen": {
+    "Cần Thơ": "/media/ND0001/ae4a49a2c08de78a3d5f2c43.jpg",
+    "Huế": "/media/ND0001/2f37b931e757123dd83cf252.jpg",
+    "Hà Giang": "/media/ND0001/8d7e341307d7c75da07f6aeb.jpg",
+    "Hà Nội": "/media/ND0001/cd7eeba6b27cbd0aaa63f007.jpg",
+    "Hội An": "/media/ND0001/18e0129b54255cdbde4b07e2.jpg",
+    "Mũi Né": "/media/ND0001/d6343c695fa7f45a4114f320.jpg",
+    "Mộc Châu": "/media/ND0001/35b5be48d9af6d3e7e1c501c.jpg",
+    "Nha Trang": "/media/ND0001/451b0fae09dc29a4ea99310a.jpg",
+    "Ninh Bình": "/media/ND0001/08f87b53cb8fc186c6120af0.jpg",
+    "Phú Quốc": "/media/ND0001/fa5bc5eb14856b284fae2c0b.jpg",
+    "Quy Nhơn": "/media/ND0001/564f69168f98eb76b4a85f3e.jpg",
+    "Sa Pa": "/media/ND0001/6f351c8b8d73e70e5e562660.jpg",
+    "Vũng Tàu": "/media/ND0001/d303762734bc1766e4abacfd.jpg",
+    "Đà Lạt": "/media/ND0001/613e7b539a8ff189343df240.png",
+    "Đà Nẵng": "/media/ND0001/6cd44d051baf6d26539826e9.jpg"
+  },
+  "phong": {
+    "PH0001": {
+      "ten": "Phòng Hướng Đồi 01",
+      "anh": [
+        "/media/ND0002/f0efb00248a6b158c5e5d7a8.jpg"
+      ]
+    },
+    "PH0013": {
+      "ten": "Phòng Gió Biển",
+      "anh": [
+        "/media/ND0003/9b085932f86021f8f65e8822.jpg"
+      ]
+    },
+    "PH0016": {
+      "ten": "Phòng Bãi Trước",
+      "anh": [
+        "/media/ND0003/8c71bbc46064a9dfda0713a0.jpg"
+      ]
+    },
+    "PH0017": {
+      "ten": "Phòng Vườn Long Hải",
+      "anh": [
+        "/media/ND0003/53c72aa44caf5f4366256e03.jpg"
+      ]
+    },
+    "PH0028": {
+      "ten": "Studio Núi Lớn",
+      "anh": [
+        "/media/ND0007/f4c306e16e0560cb2deb7fd0.jpg"
+      ]
+    },
+    "PH0035": {
+      "ten": "Villa Thung Lũng",
+      "anh": [
+        "/media/ND0011/db00f57dce844ab422d65049.jpg"
+      ]
+    },
+    "PH0041": {
+      "ten": "Studio Hồ Tuyền Lâm",
+      "anh": [
+        "/media/ND0011/1ae438b370c3e8f185967e74.jpg"
+      ]
+    },
+    "PH0046": {
+      "ten": "Phòng đơn Săn Mây",
+      "anh": [
+        "/media/ND0012/e87503d56278a1c900157b03.jpg"
+      ]
+    }
+  }
+}

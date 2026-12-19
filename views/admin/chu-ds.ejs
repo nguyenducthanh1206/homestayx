@@ -1,0 +1,10 @@
+<%- include('../partials/dau') %>
+<div class="container py-3">
+  <h1 class="h3 mb-3">Chủ homestay <span class="small text-muted">(<%= tq.chu.length %>)</span></h1>
+  <div class="the" style="overflow-x:auto"><table class="bang"><thead><tr><th>Chủ homestay</th><th>Email</th><th class="text-end">Homestay</th><th class="text-end">Phòng</th><th class="text-end">Doanh thu tháng này</th><th class="text-end">Điểm</th><th>Tài khoản</th><th></th></tr></thead><tbody>
+    <% tq.chu.forEach(c => { %><tr><td><%= c.hoTen %></td><td class="small"><%= c.email %></td><td class="text-end"><%= c.soHomestay %></td><td class="text-end"><%= c.soPhong %></td><td class="text-end"><%= tien(c.doanhThuThang) %></td><td class="text-end"><%= c.diemTb === null ? '–' : diem(c.diemTb) %></td>
+      <td><span class="nhan tt-<%= c.trangThai === 'HoatDong' ? 'HoanTat' : 'DaHuy' %>"><%= c.trangThai === 'HoatDong' ? 'Hoạt động' : 'Đã khóa' %></span></td>
+      <td><form method="post" action="/admin/chu/<%= c.maChu %>/<%= c.trangThai === 'HoatDong' ? 'khoa' : 'mo' %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-vien btn-sm"><%= c.trangThai === 'HoatDong' ? 'Khóa' : 'Mở khóa' %></button></form></td></tr><% }) %>
+  </tbody></table></div>
+</div>
+<%- include('../partials/cuoi') %>

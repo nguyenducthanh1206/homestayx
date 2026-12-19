@@ -1,0 +1,43 @@
+<%- include('../partials/dau') %>
+<% const mau = (action, ten, nhan) => ''; %>
+<div class="container py-3">
+  <h1 class="h3 mb-1">Địa điểm và trang bìa</h1>
+  <p class="text-muted small mb-4">Địa điểm do bạn thêm ở đây là danh sách mà chủ homestay chọn khi đăng homestay. Ảnh đại diện hiện ở mục "Các điểm đến có Homestay nổi bật" trên trang bìa.</p>
+
+  <h2 class="h5 mb-2">Ảnh nền trang bìa</h2>
+  <div class="the p-3 mb-4"><div class="row g-3 align-items-center">
+    <div class="col-md-5"><div class="xem-nen" style="<%= anhNen ? `background-image:url('${anhNen}')` : '' %>"><% if (!anhNen) { %><span class="small text-muted">Đang dùng cảnh minh họa mặc định</span><% } %></div></div>
+    <div class="col-md-7">
+      <form method="post" action="/admin/anh-nen" data-tai-anh="/admin/tai-len" data-csrf="<%= csrf %>" class="d-flex flex-wrap align-items-center gap-2"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="anh">
+        <label class="btn btn-vien btn-sm mb-0"><i class="bi bi-image"></i> Chọn ảnh<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label>
+        <span class="small text-muted" data-ten-tep>Chưa chọn ảnh mới</span>
+        <button class="btn btn-dat btn-sm" disabled>Dùng làm ảnh nền</button>
+      </form>
+      <div class="small text-danger mt-1" data-loi role="alert"></div>
+      <p class="small text-muted mt-2 mb-2">Nên dùng ảnh ngang, tối thiểu 1600 px, tối đa 15 MB. Hệ thống tự phủ lớp tối nhẹ để chữ trên ảnh luôn dễ đọc.</p>
+      <% if (anhNen) { %><form method="post" action="/admin/anh-nen/mac-dinh"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-vien btn-sm">Quay về ảnh mặc định</button></form><% } %>
+    </div></div></div>
+
+  <h2 class="h5 mb-2">Thêm địa điểm du lịch</h2>
+  <div class="the p-3 mb-4">
+    <form method="post" action="/admin/diem-den" data-tai-anh="/admin/tai-len" data-csrf="<%= csrf %>" class="row g-3 align-items-end"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="anh">
+      <div class="col-md-4"><label class="form-label" for="tenDiemDen">Tên địa điểm</label><input class="form-control" id="tenDiemDen" name="tenDiemDen" maxlength="100" required placeholder="Ví dụ: Côn Đảo"></div>
+      <div class="col-md-5"><label class="form-label">Ảnh đại diện</label><div class="d-flex align-items-center gap-2">
+        <img class="xem-nho" alt="" hidden><label class="btn btn-vien btn-sm mb-0"><i class="bi bi-image"></i> Chọn ảnh<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label><span class="small text-muted" data-ten-tep>Chưa chọn ảnh</span></div></div>
+      <div class="col-md-3"><button class="btn btn-dat w-100">Thêm địa điểm</button></div>
+      <div class="col-12 small text-danger" data-loi role="alert"></div>
+    </form>
+  </div>
+
+  <h2 class="h5 mb-2">Danh sách địa điểm <span class="small text-muted">(<%= ds.length %>)</span></h2>
+  <div class="the" style="overflow-x:auto"><table class="bang"><thead><tr><th>Ảnh đại diện</th><th>Địa điểm</th><th class="text-end">Homestay</th><th>Đổi ảnh</th><th></th></tr></thead><tbody>
+    <% ds.forEach(x => { %><tr>
+      <td><img src="<%= x.diemDen.anhDaiDien || '/img/rooms/mac-dinh.svg' %>" alt="" class="xem-nho"></td>
+      <td><%= x.diemDen.tenDiemDen %></td><td class="text-end"><%= x.soHomestay %></td>
+      <td><form method="post" action="/admin/diem-den/<%= x.diemDen.maDiemDen %>/anh" data-tai-anh="/admin/tai-len" data-csrf="<%= csrf %>" class="d-flex align-items-center gap-2"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="anh">
+        <label class="btn btn-vien btn-sm mb-0">Chọn ảnh<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></label><span class="small text-muted" data-ten-tep></span><button class="btn btn-ngoc btn-sm" disabled>Lưu</button><span class="small text-danger" data-loi role="alert"></span></form></td>
+      <td><% if (x.soHomestay === 0) { %><form method="post" action="/admin/diem-den/<%= x.diemDen.maDiemDen %>/xoa"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-vien btn-sm" data-xac-nhan="Xóa địa điểm <%= x.diemDen.tenDiemDen %>?">Xóa</button></form><% } else { %><span class="small text-muted">Đang có homestay</span><% } %></td>
+    </tr><% }) %>
+  </tbody></table></div>
+</div>
+<%- include('../partials/cuoi') %>

@@ -1,0 +1,25 @@
+<%- include('../partials/dau') %>
+<div class="container py-3">
+  <a href="/chu/phong" class="small">← Phòng &amp; giá</a>
+  <div class="d-flex flex-wrap justify-content-between align-items-center my-2 gap-2"><h1 class="h3 mb-0">Lịch <%= phong.tenPhong %> · <%= thang %>/<%= nam %></h1>
+    <div><a class="btn btn-vien btn-sm" href="?thang=<%= truoc[0] %>&nam=<%= truoc[1] %>">‹ Tháng trước</a> <a class="btn btn-vien btn-sm" href="?thang=<%= sau[0] %>&nam=<%= sau[1] %>">Tháng sau ›</a></div></div>
+  <div class="small mb-2 d-flex gap-3 flex-wrap"><span class="nhan">Trống</span><span class="nhan tt-ChoXacNhan">Đang giữ chỗ</span><span class="nhan tt-DaHuy">Đã đặt</span><span class="nhan tt-DaDong">Khóa thủ công</span></div>
+  <div class="lich mb-4">
+    <% ['T2','T3','T4','T5','T6','T7','CN'].forEach(t => { %><div class="tieu"><%= t %></div><% }) %>
+    <% const lech = (new Date(ngay[0].ngay + 'T00:00:00Z').getUTCDay() + 6) % 7; for (let i = 0; i < lech; i++) { %><div></div><% } %>
+    <% ngay.forEach(o => { const tt = o.lich ? o.lich.trangThai : 'Trong'; %>
+      <div class="o <%= tt %>"><b><%= Number(o.ngay.slice(8)) %></b><%= {Trong:'',DaGiuCho:'Giữ chỗ',DaDat:'Đã đặt',KhoaThuCong:'Khóa'}[tt] %><% if (o.lich && o.lich.maDon) { %><br><a href="/chu/don/<%= o.lich.maDon %>"><%= o.lich.maDon %></a><% } else if (o.lich && o.lich.ghiChu) { %><br><span class="text-muted"><%= o.lich.ghiChu %></span><% } %></div>
+    <% }) %>
+  </div>
+  <div class="row g-3">
+    <div class="col-md-6"><div class="the p-3"><h2 class="h6">Khóa phòng thủ công</h2>
+      <form method="post" action="/chu/phong/<%= phong.maPhong %>/khoa" class="row g-2"><input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="col-6"><input class="form-control" type="date" name="tu" required></div><div class="col-6"><input class="form-control" type="date" name="den" required></div>
+        <div class="col-12"><input class="form-control" name="ghiChu" placeholder="Lý do (bảo trì, gia đình dùng...)"></div><div class="col-12"><button class="btn btn-ngoc btn-sm">Khóa</button></div></form></div></div>
+    <div class="col-md-6"><div class="the p-3"><h2 class="h6">Mở khóa</h2>
+      <form method="post" action="/chu/phong/<%= phong.maPhong %>/mo-khoa" class="row g-2"><input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="col-6"><input class="form-control" type="date" name="tu" required></div><div class="col-6"><input class="form-control" type="date" name="den" required></div>
+        <div class="col-12"><button class="btn btn-vien btn-sm">Mở khóa các ngày đã khóa</button></div></form></div></div>
+  </div>
+</div>
+<%- include('../partials/cuoi') %>

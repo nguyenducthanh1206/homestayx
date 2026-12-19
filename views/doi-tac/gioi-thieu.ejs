@@ -1,0 +1,44 @@
+<%- include('../partials/dau') %>
+<% const cho = don.find(d => d.trangThai === 'ChoDuyet'); const tuChoi = don.find(d => d.trangThai === 'TuChoi'); const vt = dangNhap && dangNhap.vaiTro; %>
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <h1 class="mb-3">Đăng homestay của bạn lên HomestayX</h1>
+      <p class="text-muted">Trở thành đối tác để tiếp cận khách du lịch trên toàn quốc. Bạn tự quản lý homestay, phòng, giá và lịch phòng của mình, xác nhận đơn đặt và theo dõi kết quả kinh doanh.</p>
+      <ul class="list-unstyled d-grid gap-3 mt-4">
+        <li><strong>1. Gửi đơn</strong><div class="text-muted small">Đăng nhập bằng tài khoản khách và điền thông tin kinh doanh, tài khoản nhận tiền cọc.</div></li>
+        <li><strong>2. Chờ duyệt</strong><div class="text-muted small">Quản trị viên xem xét đơn và thông báo kết quả ngay trong hệ thống.</div></li>
+        <li><strong>3. Đăng homestay</strong><div class="text-muted small">Sau khi được duyệt, tài khoản của bạn có trang quản lý: đăng nhiều homestay, đặt giá, xem thống kê và trả lời đánh giá của khách.</div></li>
+      </ul>
+    </div>
+    <div class="col-lg-6">
+      <div class="the p-4">
+      <% if (vt === 'ChuHomestay') { %>
+        <h2 class="h5">Bạn đã là đối tác</h2><p class="text-muted">Tài khoản này đang là chủ homestay.</p><a class="btn btn-dat" href="/chu">Vào trang quản lý</a>
+      <% } else if (vt === 'QuanTriVien') { %>
+        <h2 class="h5">Tài khoản quản trị</h2><p class="text-muted">Đơn đối tác được xử lý trong mục Đối tác.</p><a class="btn btn-dat" href="/admin/doi-tac">Xem đơn chờ duyệt</a>
+      <% } else if (!dangNhap) { %>
+        <h2 class="h5">Bắt đầu</h2><p class="text-muted">Bạn cần tài khoản để gửi đơn đăng ký đối tác.</p>
+        <a class="btn btn-dat me-2" href="/dang-nhap">Đăng nhập</a><a class="btn btn-vien" href="/dang-ky">Tạo tài khoản</a>
+      <% } else if (cho) { %>
+        <h2 class="h5">Đơn <%= cho.maDon %> <%- include('../partials/nhan-tt', { tt: cho.trangThai }) %></h2>
+        <p class="text-muted mb-1">Đơn của bạn (<%= cho.tenKinhDoanh %>) đã được gửi ngày <%= ngay(cho.ngayGui.toISOString().slice(0, 10)) %> và đang chờ quản trị viên duyệt.</p>
+      <% } else { %>
+        <h2 class="h5 mb-3">Đơn đăng ký đối tác</h2>
+        <% if (tuChoi) { %><div class="alert alert-warning small">Đơn <%= tuChoi.maDon %> chưa được duyệt. Lý do: <%= tuChoi.lyDoTuChoi %>. Bạn có thể chỉnh sửa và gửi lại.</div><% } %>
+        <form method="post" action="/doi-tac" class="row g-3"><input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="col-12"><label class="form-label" for="tenKinhDoanh">Tên kinh doanh / thương hiệu</label><input class="form-control" id="tenKinhDoanh" name="tenKinhDoanh" maxlength="150" required value="<%= f.tenKinhDoanh || '' %>"></div>
+          <div class="col-md-6"><label class="form-label" for="soDienThoaiLienHe">Số điện thoại liên hệ</label><input class="form-control" id="soDienThoaiLienHe" name="soDienThoaiLienHe" required value="<%= f.soDienThoaiLienHe || '' %>"></div>
+          <div class="col-md-6"><label class="form-label" for="diaChiKinhDoanh">Địa chỉ kinh doanh</label><input class="form-control" id="diaChiKinhDoanh" name="diaChiKinhDoanh" maxlength="255" required value="<%= f.diaChiKinhDoanh || '' %>"></div>
+          <div class="col-md-6"><label class="form-label" for="tenNganHang">Ngân hàng nhận cọc</label><input class="form-control" id="tenNganHang" name="tenNganHang" required value="<%= f.tenNganHang || '' %>"></div>
+          <div class="col-md-6"><label class="form-label" for="soTaiKhoanNH">Số tài khoản</label><input class="form-control" id="soTaiKhoanNH" name="soTaiKhoanNH" inputmode="numeric" required value="<%= f.soTaiKhoanNH || '' %>"></div>
+          <div class="col-12"><label class="form-label" for="gioiThieu">Giới thiệu về các homestay của bạn</label><textarea class="form-control" id="gioiThieu" name="gioiThieu" rows="3" maxlength="1000"><%= f.gioiThieu || '' %></textarea></div>
+          <div class="col-12"><button class="btn btn-dat">Gửi đơn đăng ký</button></div>
+        </form>
+      <% } %>
+      <% if (don.length > 1 || (don.length === 1 && !cho)) { %><hr><div class="small text-muted">Lịch sử đơn: <% don.forEach(d => { %><span class="me-3"><%= d.maDon %> <%- include('../partials/nhan-tt', { tt: d.trangThai }) %></span><% }) %></div><% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/cuoi') %>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"><defs><filter id="hx"><feColorMatrix type="hueRotate" values="22"/></filter></defs><g filter="url(#hx)">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8dcef"/><stop offset="1" stop-color="#fbe4c4"/></linearGradient></defs>
+<rect width="800" height="600" fill="url(#s)"/>
+<circle cx="293" cy="139" r="58" fill="#fff3c9" opacity=".9"/>
+<polygon points="0,600 0,272 40,273 80,260 120,323 160,318 200,301 240,266 280,267 320,292 360,264 400,320 440,300 480,273 520,266 560,295 600,276 640,309 680,291 720,260 760,264 800,290 800,600" fill="#6cbacb"/>
+<polygon points="0,600 0,396 40,367 80,389 120,360 160,351 200,400 240,354 280,379 320,361 360,388 400,392 440,362 480,354 520,389 560,375 600,345 640,358 680,358 720,345 760,372 800,391 800,600" fill="#3b95ad"/>
+<polygon points="0,600 0,443 40,447 80,461 120,459 160,468 200,469 240,445 280,446 320,430 360,440 400,463 440,453 480,457 520,441 560,437 600,434 640,463 680,467 720,453 760,441 800,448 800,600" fill="#e6c88f"/>
+<rect y="430" width="800" height="170" fill="#3b95ad" opacity=".55"/>
+<path d="M0 450 q50 -12 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#fff" stroke-opacity=".5" fill="none" stroke-width="2"/>
+<path d="M0 472 q50 -12 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#fff" stroke-opacity=".5" fill="none" stroke-width="2"/>
+<path d="M0 494 q50 -12 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#fff" stroke-opacity=".5" fill="none" stroke-width="2"/>
+<path d="M0 516 q50 -12 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#fff" stroke-opacity=".5" fill="none" stroke-width="2"/>
+<path d="M0 538 q50 -12 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#fff" stroke-opacity=".5" fill="none" stroke-width="2"/>
+<path d="M0 560 q50 -12 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="#fff" stroke-opacity=".5" fill="none" stroke-width="2"/>
+<rect x="400" y="400" width="170" height="100" fill="#fff6e8" stroke="#5a3a24" stroke-width="3"/>
+<polygon points="386,400 485,338 584,400" fill="#b4472f" stroke="#5a3a24" stroke-width="3"/>
+<rect x="468" y="438" width="34" height="62" fill="#7a4a2c"/><rect x="418" y="428" width="30" height="28" fill="#ffd77a"/><rect x="522" y="428" width="30" height="28" fill="#ffd77a"/>
+</g></svg>

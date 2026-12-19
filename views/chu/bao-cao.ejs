@@ -1,0 +1,25 @@
+<%- include('../partials/dau') %>
+<div class="container py-3">
+  <h1 class="h3 mb-3">Báo cáo doanh thu &amp; tỉ lệ lấp đầy</h1>
+  <form method="get" class="row g-2 mb-4 align-items-end">
+    <div class="col-6 col-md-2"><label class="form-label">Tháng</label><select class="form-select" name="thang"><% for (let m = 1; m <= 12; m++) { %><option value="<%= m %>" <%= m === thang ? 'selected' : '' %>>Tháng <%= m %></option><% } %></select></div>
+    <div class="col-6 col-md-2"><label class="form-label">Năm</label><input class="form-control" type="number" name="nam" min="2000" max="2100" value="<%= nam %>"></div>
+    <div class="col-12 col-md-4"><label class="form-label">Homestay</label><select class="form-select" name="maHomestay"><option value="">Tất cả</option><% homestays.forEach(h => { %><option value="<%= h.maHomestay %>" <%= maHS === h.maHomestay ? 'selected' : '' %>><%= h.tenHomestay %></option><% }) %></select></div>
+    <div class="col-12 col-md-2 d-grid"><button class="btn btn-dat">Xem báo cáo</button></div>
+  </form>
+  <% if (loi) { %><div class="alert alert-warning"><%= loi %></div><% } %>
+  <% if (bc) { %>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="the p-3"><div class="small text-muted">Doanh thu thực thu</div><div class="so-lieu"><%= tien(bc.doanhThu) %></div></div></div>
+    <div class="col-6 col-lg-3"><div class="the p-3"><div class="small text-muted">Tỉ lệ lấp đầy</div><div class="so-lieu"><%= bc.tyLeLapDay %>%</div></div></div>
+    <div class="col-6 col-lg-3"><div class="the p-3"><div class="small text-muted">Đêm đã bán / có thể bán</div><div class="so-lieu"><%= bc.soDemDaBan %> / <%= bc.soDemCoTheBan %></div></div></div>
+    <div class="col-6 col-lg-3"><div class="the p-3"><div class="small text-muted">Thu / Hoàn</div><div class="mt-2 fw-medium"><%= tien(bc.tongThu) %> / <%= tien(bc.tongHoan) %></div></div></div>
+  </div>
+  <% if (!bc.soDemDaBan && !bc.doanhThu) { %><div class="alert alert-info">Tháng này chưa có đơn nào, doanh thu và tỉ lệ lấp đầy là 0.</div><% } %>
+  <div class="the" style="overflow-x:auto"><table class="bang"><thead><tr><th>Phòng</th><th>Homestay</th><th class="text-end">Đêm bán</th><th class="text-end">Đêm có thể bán</th><th style="min-width:160px">Lấp đầy</th><th class="text-end">Doanh thu</th></tr></thead><tbody>
+    <% bc.chiTiet.forEach(x => { %><tr><td><%= x.tenPhong %></td><td><%= x.tenHomestay %></td><td class="text-end"><%= x.soDemBan %></td><td class="text-end"><%= x.soDemCoTheBan %></td><td><div class="progress" style="height:8px"><div class="progress-bar" style="width:<%= Math.min(100, x.tyLeLapDay) %>%"></div></div><small><%= x.tyLeLapDay %>%</small></td><td class="text-end"><%= tien(x.doanhThu) %></td></tr><% }) %>
+  </tbody></table></div>
+  <p class="small text-muted mt-2">Doanh thu = tiền cọc + thanh toán còn lại đã thu thành công trong tháng, trừ tiền hoàn. Tỉ lệ lấp đầy = số đêm đã bán ÷ số đêm có thể bán (trừ đêm khóa thủ công).</p>
+  <% } %>
+</div>
+<%- include('../partials/cuoi') %>

@@ -1,0 +1,33 @@
+<%- include('partials/dau') %>
+<% const coAnhNen = !!anhNen; %>
+<section class="hero<%= coAnhNen ? ' nen-anh' : '' %>">
+  <div class="canh" <% if (coAnhNen) { %>style="--anh-nen:url('<%= anhNen %>')"<% } else { %>role="img" aria-label="Căn nhà gỗ nhỏ sáng đèn giữa đồi chè lúc bình minh"<% } %>></div>
+  <div class="container">
+    <h1><%= t('hero.tieuDe') %></h1>
+    <p class="loi"><%= t('hero.phu') %></p>
+    <div class="form-ngoai"><%- include('partials/form-tim', { dk: {}, tinhThanh }) %></div>
+  </div>
+</section>
+<section class="container muc" id="diem-den">
+  <div class="d-flex justify-content-between align-items-end mb-3"><h2 class="mb-0"><%= t('noiBat.diemDen') %></h2>
+    <button class="nut-cuon" type="button" data-cuon="#bang-diem-den" aria-label="<%= t('noiBat.cuonTiep') %>"><i class="bi bi-chevron-right"></i></button></div>
+  <div class="bang-cuon" id="bang-diem-den">
+    <% diemDen.forEach(d => { %>
+      <a class="the-diem-den" href="/phong?diaDiem=<%= encodeURIComponent(d.tinhThanh) %>">
+        <img src="<%= d.anh %>" alt="" loading="lazy">
+        <span class="ten"><%= d.tinhThanh %></span><span class="phu"><%= t('noiBat.soHomestay', { n: d.soHomestay }) %></span>
+      </a>
+    <% }) %>
+  </div>
+</section>
+<% khuVuc.forEach(k => { const id = 'bang-hs-' + k.diemDen.slug; %>
+<section class="container muc" id="noi-bat-<%= k.diemDen.slug %>">
+  <div class="d-flex justify-content-between align-items-end mb-3"><h2 class="mb-0"><%= t('noiBat.homestay', { x: k.diemDen.tinhThanh }) %></h2>
+    <button class="nut-cuon" type="button" data-cuon="#<%= id %>" aria-label="<%= t('noiBat.cuonTiep') %>"><i class="bi bi-chevron-right"></i></button></div>
+  <div class="bang-cuon bang-homestay" id="<%= id %>">
+    <% k.homestay.forEach(h => { %><%- include('partials/the-homestay', { h }) %><% }) %>
+  </div>
+</section>
+<% }) %>
+<% if (tienTe !== 'VND') { %><div class="container"><p class="small text-muted mt-3 mb-0"><%= t('gia.luuY') %></p></div><% } %>
+<%- include('partials/cuoi') %>

@@ -1,0 +1,31 @@
+<%- include('../partials/dau') %>
+<div class="container py-3">
+  <h1 class="h3 mb-3">Tổng quan kinh doanh</h1>
+  <% if (!tq.tong.soHomestay) { %><div class="the p-5 text-center"><p class="text-muted">Bạn chưa có homestay nào.</p><a class="btn btn-dat" href="/chu/homestay">Đăng homestay đầu tiên</a></div>
+  <% } else { %>
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="the p-3"><div class="small text-muted">Doanh thu tháng này</div><div class="so-lieu"><%= tien(tq.tong.doanhThuThang) %></div></div></div>
+    <div class="col-6 col-lg-3"><div class="the p-3"><div class="small text-muted">Tỉ lệ lấp đầy</div><div class="so-lieu"><%= tq.tong.tyLeLapDay %>%</div></div></div>
+    <div class="col-6 col-lg-3"><div class="the p-3"><div class="small text-muted">Đơn chờ xác nhận</div><div class="so-lieu"><%= tq.tong.donChoXacNhan %></div><% if (tq.tong.donChoXacNhan) { %><a class="small" href="/chu/don">Xử lý ngay →</a><% } %></div></div>
+    <div class="col-6 col-lg-3"><div class="the p-3"><div class="small text-muted">Điểm đánh giá</div><div class="so-lieu"><%= tq.tong.diemTb === null ? '–' : diem(tq.tong.diemTb) %></div><div class="small text-muted"><%= tq.tong.soDanhGia %> đánh giá</div></div></div>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-lg-7"><div class="the p-3 h-100"><h2 class="h6 mb-3">Doanh thu 6 tháng gần nhất</h2><%- include('../partials/cot-doanh-thu', { chuoi: tq.chuoi }) %></div></div>
+    <div class="col-lg-5"><div class="the p-3 h-100"><h2 class="h6 mb-3">Hiện tại</h2>
+      <div class="d-flex justify-content-between py-1"><span class="text-muted">Homestay</span><b><%= tq.tong.soHomestay %></b></div>
+      <div class="d-flex justify-content-between py-1"><span class="text-muted">Phòng đang hoạt động</span><b><%= tq.tong.soPhong %></b></div>
+      <div class="d-flex justify-content-between py-1"><span class="text-muted">Đơn sắp tới (đã xác nhận / đã cọc)</span><b><%= tq.tong.donSapToi %></b></div>
+      <a class="btn btn-vien btn-sm mt-2" href="/bao-cao">Báo cáo chi tiết theo tháng</a></div></div>
+  </div>
+  <h2 class="h5 mb-2">Từng homestay</h2>
+  <div class="the mb-4" style="overflow-x:auto"><table class="bang"><thead><tr><th>Homestay</th><th class="text-end">Phòng</th><th class="text-end">Doanh thu tháng này</th><th style="min-width:140px">Lấp đầy</th><th class="text-end">Điểm</th><th class="text-end">Chờ xác nhận</th></tr></thead><tbody>
+    <% tq.dong.forEach(d => { %><tr><td><a href="/homestay/<%= d.homestay.maHomestay %>"><%= d.homestay.tenHomestay %></a><div class="small text-muted"><%= d.homestay.tinhThanh %></div></td><td class="text-end"><%= d.soPhong %></td><td class="text-end"><%= tien(d.doanhThuThang) %></td>
+      <td><div class="progress" style="height:8px"><div class="progress-bar" style="width:<%= Math.min(100, d.tyLeLapDay) %>%"></div></div><small><%= d.tyLeLapDay %>%</small></td>
+      <td class="text-end"><%= d.diemTb === null ? '–' : diem(d.diemTb) %> <span class="small text-muted">(<%= d.soDanhGia %>)</span></td><td class="text-end"><%= d.donChoXacNhan %></td></tr><% }) %>
+  </tbody></table></div>
+  <h2 class="h5 mb-2">Đánh giá mới</h2>
+  <% if (!danhGia.length) { %><p class="text-muted">Chưa có đánh giá.</p><% } %>
+  <div class="the p-3"><% danhGia.forEach(x => { %><%- include('../partials/danh-gia-khoi', { x, maChu: dangNhap.maNguoiDung, quayLai: '/chu' }) %><% }) %></div>
+  <% } %>
+</div>
+<%- include('../partials/cuoi') %>

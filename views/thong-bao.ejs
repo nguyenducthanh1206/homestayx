@@ -1,0 +1,17 @@
+<%- include('partials/dau') %>
+<div class="container py-3"><div class="row justify-content-center"><div class="col-lg-8">
+  <div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h3 mb-0">Thông báo</h1>
+    <form method="post" action="/thong-bao/doc-tat-ca"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-vien btn-sm">Đánh dấu đã đọc tất cả</button></form></div>
+  <% if (!ds.length) { %><div class="the p-5 text-center text-muted">Chưa có thông báo.</div><% } %>
+  <% ds.forEach(t => {
+    const mDon = t.noiDung.match(/DDP\d+/); const mDt = t.tieuDe.indexOf('đối tác') >= 0; const mDg = t.tieuDe.indexOf('phản hồi') >= 0 || t.tieuDe.indexOf('đánh giá') >= 0;
+    const vt = dangNhap.vaiTro;
+    const lienKet = mDon ? (vt === 'ChuHomestay' ? '/chu/don/' : '/don/') + mDon[0] : mDt ? (vt === 'QuanTriVien' ? '/admin/doi-tac' : vt === 'ChuHomestay' ? '/chu' : '/doi-tac') : mDg ? (vt === 'ChuHomestay' ? '/chu' : null) : null; %>
+    <div class="the p-3 mb-2" style="<%= t.daXem ? '' : 'border-left:3px solid var(--dat)' %>">
+      <div class="d-flex justify-content-between"><b><%= t.tieuDe %></b><span class="small text-muted"><%= gio(t.thoiDiem) %></span></div>
+      <div class="small"><%= t.noiDung %></div>
+      <% if (lienKet) { %><a class="small" href="<%= lienKet %>">Xem chi tiết →</a><% } %>
+    </div>
+  <% }) %>
+</div></div></div>
+<%- include('partials/cuoi') %>
