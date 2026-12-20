@@ -24,10 +24,88 @@
         "/media/ND0002/f0efb00248a6b158c5e5d7a8.jpg"
       ]
     },
+    "PH0002": {
+      "ten": "Bungalow Sương Mai",
+      "anh": [
+        "/media/ND0002/66f1997560b47d869c2c0e19.jpg"
+      ]
+    },
+    "PH0003": {
+      "ten": "Phòng Đèn Lồng",
+      "anh": [
+        "/media/ND0002/795684f229e148fcdf54ee0a.jpg"
+      ]
+    },
+    "PH0004": {
+      "ten": "Phòng Sân Vườn",
+      "anh": [
+        "/media/ND0002/e5f58cbb833c725d4c007edb.jpg"
+      ]
+    },
+    "PH0005": {
+      "ten": "Villa Hướng Biển A",
+      "anh": [
+        "/media/ND0003/cb3b368fd849778452bebac1.jpg"
+      ]
+    },
+    "PH0006": {
+      "ten": "Phòng Sóng Vỗ",
+      "anh": [
+        "/media/ND0003/201a00103e6734a15ffa30ee.jpg"
+      ]
+    },
+    "PH0007": {
+      "ten": "Phòng Ruộng Bậc Thang",
+      "anh": [
+        "/media/ND0003/386b264ea9ed92e348c1ec1c.jpg"
+      ]
+    },
+    "PH0008": {
+      "ten": "Phòng Gác Mái",
+      "anh": [
+        "/media/ND0003/b42e9b1420094826c78bf6fb.jpg"
+      ]
+    },
+    "PH0009": {
+      "ten": "Phòng Gia Đình Sương Giăng",
+      "anh": [
+        "/media/ND0003/4fb8d307786045f7fe1bb891.jpg"
+      ]
+    },
+    "PH0010": {
+      "ten": "Studio Mỹ Khê",
+      "anh": [
+        "/media/ND0004/34dbfbbaaa76a2cc7e731480.jpg"
+      ]
+    },
+    "PH0011": {
+      "ten": "Căn Hộ Hai Phòng Ngủ",
+      "anh": [
+        "/media/ND0004/31128a7787f8371b819ca71d.jpg"
+      ]
+    },
+    "PH0012": {
+      "ten": "Phòng View Biển",
+      "anh": [
+        "/media/ND0004/cfd2011dd0f5f7e7ec3460b5.jpg"
+      ]
+    },
     "PH0013": {
       "ten": "Phòng Gió Biển",
       "anh": [
         "/media/ND0003/9b085932f86021f8f65e8822.jpg"
+      ]
+    },
+    "PH0014": {
+      "ten": "Phòng Gia Đình Bãi Sau",
+      "anh": [
+        "/media/ND0003/3fa65dcfb59a055cd9ac142e.jpg"
+      ]
+    },
+    "PH0015": {
+      "ten": "Phòng Mũi Nghinh Phong",
+      "anh": [
+        "/media/ND0003/76d99b05f3707ecf661adc27.jpg"
       ]
     },
     "PH0016": {
@@ -40,6 +118,24 @@
       "ten": "Phòng Vườn Long Hải",
       "anh": [
         "/media/ND0003/53c72aa44caf5f4366256e03.jpg"
+      ]
+    },
+    "PH0018": {
+      "ten": "Phòng Cẩm Tú Cầu",
+      "anh": [
+        "/media/ND0002/be38c93a8687124f0745757c.jpg"
+      ]
+    },
+    "PH0019": {
+      "ten": "Phòng Biển Mây",
+      "anh": [
+        "/media/ND0002/81656fe785130320e6fe401d.jpg"
+      ]
+    },
+    "PH0020": {
+      "ten": "Phòng Đông Biển",
+      "anh": [
+        "/media/ND0004/0a5a94adfff293e3f6ef7f48.jpg"
       ]
     },
     "PH0028": {
@@ -64,6 +160,126 @@
       "ten": "Phòng đơn Săn Mây",
       "anh": [
         "/media/ND0012/e87503d56278a1c900157b03.jpg"
+      ]
+    },
+    "PH0050": {
+      "ten": "Villa Cầu Rồng",
+      "anh": [
+        "/media/ND0015/fdf33218705d2395434236e2.jpg"
+      ]
+    },
+    "PH0059": {
+      "ten": "Bungalow Sơn Trà",
+      "anh": [
+        "/media/ND0016/44ca9f98b78b14d86005f1a7.jpg"
+      ]
+    },
+    "PH0061": {
+      "ten": "Phòng gia đình Sơn Trà",
+      "anh": [
+        "/media/ND0016/4135607089658a4eb4791e1d.jpg"
+      ]
+    },
+    "PH0062": {
+      "ten": "Phòng đơn Non Nước",
+      "anh": [
+        "/media/ND0017/595ffb2fe37bd97e53252971.jpg"
+      ]
+    },
+    "PH0068": {
+      "ten": "Villa Fansipan",
+      "anh": [
+        "/media/ND0020/7f8974ed34a422303c1e2d06.jpg"
+      ]
+    },
+    "PH0070": {
+      "ten": "Phòng đôi Mường Hoa",
+      "anh": [
+        "/media/ND0020/c3181f954760d10cad6ac127.jpg"
+      ]
+    },
+    "PH0073": {
+      "ten": "Phòng gia đình Lao Chải",
+      "anh": [
+        "/media/ND0021/642761e8cdc55f0659358a78.jpg"
+      ]
+    },
+    "PH0082": {
+      "ten": "Villa Fansipan",
+      "anh": [
+        "/media/ND0005/ae26f91fff92bacc4a6aaa52.jpg"
+      ]
+    },
+    "PH0083": {
+      "ten": "Phòng gia đình Fansipan",
+      "anh": [
+        "/media/ND0005/cd4bc6825bb0b674b27f5f40.jpg"
+      ]
+    },
+    "PH0084": {
+      "ten": "Phòng đôi Mường Hoa",
+      "anh": [
+        "/media/ND0005/a203c1358d13d2a71a3040f6.jpg"
+      ]
+    },
+    "PH0085": {
+      "ten": "Studio Mường Hoa",
+      "anh": [
+        "/media/ND0005/11d6b5652ef73116d0e6865d.jpg"
+      ]
+    },
+    "PH0086": {
+      "ten": "Villa Đèn Lồng",
+      "anh": [
+        "/media/ND0008/fe8bed4dfce8936c848461a2.jpg"
+      ]
+    },
+    "PH0093": {
+      "ten": "Studio Cửa Đại",
+      "anh": [
+        "/media/ND0009/ff9cfd6aac1a3eca36df63b6.jpg"
+      ]
+    },
+    "PH0099": {
+      "ten": "Villa Đèn Lồng",
+      "anh": [
+        "/media/ND0009/14ea2224862f4129366caa19.jpg"
+      ]
+    },
+    "PH0225": {
+      "ten": "Studio Hòn Rơm",
+      "anh": [
+        "/media/ND0005/0fb82399a98ea577a513733f.jpg"
+      ]
+    },
+    "PH0226": {
+      "ten": "Phòng đơn Hòn Rơm",
+      "anh": [
+        "/media/ND0005/51f2d19e5330f7d2e1e1986d.jpg"
+      ]
+    },
+    "PH0227": {
+      "ten": "Bungalow Rạng Đông",
+      "anh": [
+        "/media/ND0005/55dd40331088af8472cd3def.jpg"
+      ]
+    },
+    "PH0228": {
+      "ten": "Villa Rạng Đông",
+      "anh": [
+        "/media/ND0005/46f242aa6cc7ef96c39b381b.jpg"
+      ]
+    },
+    "PH0229": {
+      "ten": "Phòng đơn Đồi Cát",
+      "anh": [
+        "/media/ND0005/dbb7d3e72b4af969de2a8c51.jpg"
+      ]
+    },
+    "PH0230": {
+      "ten": "Phòng đôi Đồi Cát",
+      "anh": [
+        "/media/ND0005/cea6a2998b04bf025281b1da.jpg"
       ]
     }
   }
