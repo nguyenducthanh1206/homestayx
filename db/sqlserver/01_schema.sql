@@ -102,7 +102,7 @@ CREATE TABLE GIAODICHTHANHTOAN (
   maDon        VARCHAR(20)   NOT NULL REFERENCES DONDATPHONG(maDon),
   loaiGiaoDich NVARCHAR(30)  NOT NULL CHECK (loaiGiaoDich IN (N'DatCoc',N'ThanhToanConLai',N'HoanTien')),
   soTien       DECIMAL(18,2) NOT NULL CHECK (soTien > 0),
-  phuongThuc   NVARCHAR(50)  NOT NULL CHECK (phuongThuc IN (N'CongThanhToan',N'ChuyenKhoan')),
+  phuongThuc   NVARCHAR(50)  NOT NULL CHECK (phuongThuc IN (N'ChuyenKhoan')),
   maThamChieu  VARCHAR(100)  NULL,
   thoiDiem     DATETIME2     NOT NULL DEFAULT SYSDATETIME(),
   trangThai    NVARCHAR(30)  NOT NULL CHECK (trangThai IN (N'ChoXuLy',N'ThanhCong',N'ThatBai'))

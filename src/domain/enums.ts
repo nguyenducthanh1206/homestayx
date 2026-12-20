@@ -14,7 +14,7 @@ export enum TrangThaiDon {
   DaHuy = 'DaHuy'
 }
 export enum LoaiGiaoDich { DatCoc = 'DatCoc', ThanhToanConLai = 'ThanhToanConLai', HoanTien = 'HoanTien' }
-export enum PhuongThucThanhToan { CongThanhToan = 'CongThanhToan', ChuyenKhoan = 'ChuyenKhoan' }
+export enum PhuongThucThanhToan { ChuyenKhoan = 'ChuyenKhoan' }
 export enum TrangThaiGiaoDich { ChoXuLy = 'ChoXuLy', ThanhCong = 'ThanhCong', ThatBai = 'ThatBai' }
 export enum TrangThaiDonDoiTac { ChoDuyet = 'ChoDuyet', DaDuyet = 'DaDuyet', TuChoi = 'TuChoi' }
 

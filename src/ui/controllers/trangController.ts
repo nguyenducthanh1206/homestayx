@@ -14,7 +14,7 @@ const TRANG_TINH: Record<string, { tieuDe: string; doan: string[] }> = {
     'Khách đặt phòng cung cấp thông tin chính xác và thanh toán tiền cọc đúng hạn sau khi chủ xác nhận. Chủ homestay chịu trách nhiệm về thông tin phòng, giá và lịch phòng đã đăng.',
     'Một phòng không thể được đặt cho hai đơn trong cùng một đêm. Giờ nhận phòng 14:00 và trả phòng 12:00 theo cấu hình của từng homestay.'] },
   'bao-mat': { tieuDe: 'Chính sách bảo mật', doan: [
-    'Mật khẩu được lưu dưới dạng băm, không lưu mật khẩu gốc. Hệ thống không lưu số thẻ thanh toán; giao dịch thẻ do cổng thanh toán xử lý.',
+    'Mật khẩu được lưu dưới dạng băm, không lưu mật khẩu gốc. Hệ thống không lưu số thẻ thanh toán; tiền cọc được chuyển khoản trực tiếp vào tài khoản của chủ homestay.',
     'Mỗi vai trò chỉ truy cập được chức năng và dữ liệu của mình: khách xem đơn của khách, chủ xem đơn thuộc homestay của chủ, quản trị viên theo dõi hoạt động chung của nền tảng.'] },
   'gioi-thieu': { tieuDe: 'Giới thiệu HomestayX', doan: [
     'HomestayX là nền tảng đặt phòng homestay trực tiếp với chủ nhà: lịch phòng cập nhật theo ngày, giá theo từng đêm, đặt cọc 30% và chính sách hủy rõ ràng.'] }

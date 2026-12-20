@@ -2,7 +2,6 @@ import { env } from './env.js';
 import { Db } from '../dal/db.js';
 import { taoLuocDo } from '../dal/schema.js';
 import { UnitOfWork } from '../dal/repositories.js';
-import { CongThanhToan, GiaLapCongThanhToan, VnPayCongThanhToan } from '../gateway/congThanhToan.js';
 import { TinhGiaService } from '../bll/tinhGiaService.js';
 import { LichPhongService } from '../bll/lichPhongService.js';
 import { ThongBaoService } from '../bll/thongBaoService.js';
@@ -29,7 +28,7 @@ import { napDuLieuMau } from '../dal/seed.js';
 import { ManifestAnh } from '../dal/anhThat.js';
 
 export interface Container {
-  db: Db; uow: UnitOfWork; cong: CongThanhToan;
+  db: Db; uow: UnitOfWork;
   taiKhoan: TaiKhoanService; timKiemPhong: TimKiemPhongService; datPhong: DatPhongService; thanhToan: ThanhToanDatCocService;
   theoDoi: TheoDoiTrangThaiDonService; huyDoi: HuyDoiDatPhongService; doiTac: DoiTacService; thongKe: ThongKeService; quanLyPhong: QuanLyPhongService;
   xuLyDon: XuLyDonDatPhongService; baoCao: BaoCaoThongKeService; thongBao: ThongBaoService; tep: TepService; diemDen: DiemDenService; danhGia: DanhGiaService; khamPha: KhamPhaService; hoTro: HoTroService;
@@ -46,18 +45,13 @@ export async function taoContainer(tuyChon?: { sqliteFile?: string; napMau?: boo
 
   // Kiểm thử không bao giờ gọi AI thật, trừ khi truyền bản giả vào.
   const ai: ChatbotAi | null = tuyChon?.ai !== undefined ? tuyChon.ai : process.env.VITEST || !env.gemini.apiKey ? null : new GeminiChatbot(env.gemini);
-  const urlTraVe = `${env.baseUrl}/thanh-toan/ket-qua`;
-  const cong: CongThanhToan = env.vnpay.tmnCode && env.vnpay.hashSecret
-    ? new VnPayCongThanhToan(env.vnpay.tmnCode, env.vnpay.hashSecret, env.vnpay.url, urlTraVe)
-    : new GiaLapCongThanhToan(`${env.baseUrl}/thanh-toan/gia-lap`, urlTraVe);
-
   const tinhGia = new TinhGiaService(); const lich = new LichPhongService(); const vongDoi = new VongDoiDonService();
   const thongBao = new ThongBaoService(uow); const tinhHoan = new TinhTienHoanService();
-  const thanhToan = new ThanhToanDatCocService(uow, cong, vongDoi, lich, thongBao);
+  const thanhToan = new ThanhToanDatCocService(uow, vongDoi, lich, thongBao);
   const theoDoi = new TheoDoiTrangThaiDonService(uow, tinhHoan);
   const tep = new TepService(thuMucTep);
   return {
-    db, uow, cong, thongBao, thanhToan, theoDoi, tep,
+    db, uow, thongBao, thanhToan, theoDoi, tep,
     taiKhoan: new TaiKhoanService(uow), timKiemPhong: new TimKiemPhongService(uow, tinhGia),
     datPhong: new DatPhongService(uow, tinhGia, lich, vongDoi, thongBao),
     huyDoi: new HuyDoiDatPhongService(uow, tinhHoan, tinhGia, lich, vongDoi, thongBao),

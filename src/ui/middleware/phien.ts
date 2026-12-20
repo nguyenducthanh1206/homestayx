@@ -50,8 +50,6 @@ export const nganhPhien = (c: Container): RequestHandler => bat(async (req, res,
 /** Chống CSRF: mọi yêu cầu ghi phải mang token trong form (_csrf). */
 export const kiemTraCsrf: RequestHandler = (req, res, next) => {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
-  // Callback từ cổng thanh toán (máy chủ gọi máy chủ) được xác thực bằng chữ ký, không dùng CSRF.
-  if (req.path === '/thanh-toan/vnpay-ipn') return next();
   const t = String(req.body?._csrf ?? req.get('x-csrf-token') ?? '');
   const ok = t.length === (req.session.csrf?.length ?? -1) && crypto.timingSafeEqual(Buffer.from(t), Buffer.from(req.session.csrf!));
   if (!ok) return next(new LoiNghiepVu('Phiên làm việc đã hết hạn hoặc yêu cầu không hợp lệ, vui lòng thử lại', 'CSRF'));

@@ -83,12 +83,26 @@ export class HuyDoiDatPhongService {
         throw new LoiNghiepVu('Thông tin mới trùng với thông tin hiện tại của đơn');
       }
       const tg = await this.tinhGia.tinhTongTien(r, phong, f.ngayNhan, f.ngayTra);
+      const gds = await r.giaoDich.dsTheoDon(don.maDon);
+      if (gds.some(g => g.loaiGiaoDich === LoaiGiaoDich.DatCoc && g.trangThai === TrangThaiGiaoDich.ChoXuLy)) {
+        throw new LoiNghiepVu('Đơn đang chờ chủ homestay đối chiếu khoản chuyển khoản đặt cọc, chưa đổi được. Hãy chờ chủ xác nhận rồi đổi.', 'CHO_DOI_SOAT');
+      }
+      const cocMoi = DonDatPhong.tinhTienCoc(tg.tongTien, env.tyLeCoc);
+      const daDatCoc = don.trangThai === TrangThaiDon.DaCoc;
+      if (daDatCoc) {
+        // Đã đặt cọc: thay đổi không được làm tiền cọc yêu cầu vượt số đã thu (không có cơ chế thu bổ sung cọc).
+        const daThu = gds.filter(g => g.trangThai === TrangThaiGiaoDich.ThanhCong && g.loaiGiaoDich === LoaiGiaoDich.DatCoc).reduce((s, g) => s + g.soTien, 0);
+        if (cocMoi > daThu) {
+          throw new LoiNghiepVu(`Thay đổi này làm tổng tiền tăng lên ${dinhDangTien(tg.tongTien)}, tiền cọc yêu cầu ${dinhDangTien(cocMoi)} vượt số đã cọc ${dinhDangTien(daThu)}. `
+            + 'Đơn đã đặt cọc chỉ được đổi khi không làm tăng tiền cọc (ví dụ rút ngắn số đêm); nếu muốn kéo dài, hãy đặt thêm một đơn mới hoặc hủy đơn theo chính sách hủy.', 'DOI_TANG_COC');
+        }
+      }
       const cu = `${dinhDangNgay(don.ngayNhan)}-${dinhDangNgay(don.ngayTra)}, ${don.soKhach} khách`;
       await this.lich.moKhoaTheoDon(r, don.maDon);
       const trangThaiLich = don.trangThai === TrangThaiDon.DaCoc ? TrangThaiLich.DaDat : TrangThaiLich.DaGiuCho;
       await this.lich.khoaLich(r, phong.maPhong, f.ngayNhan, f.ngayTra, don.maDon, trangThaiLich); // lỗi -> rollback, lịch cũ giữ nguyên
       don.ngayNhan = f.ngayNhan; don.ngayTra = f.ngayTra; don.soKhach = soKhach;
-      don.tongTien = tg.tongTien; don.tienCoc = DonDatPhong.tinhTienCoc(tg.tongTien, env.tyLeCoc);
+      don.tongTien = tg.tongTien; if (!daDatCoc) don.tienCoc = cocMoi; // đã cọc thì giữ số tiền cọc đã thu
       await r.donDatPhong.capNhat(don);
       const moi = `${dinhDangNgay(don.ngayNhan)}-${dinhDangNgay(don.ngayTra)}, ${soKhach} khách`;
       await this.vongDoi.ghiGhiChu(r, don, `Khách đổi đơn: ${cu} -> ${moi}; tổng tiền mới ${dinhDangTien(don.tongTien)}`);

@@ -126,7 +126,7 @@ export async function taoLuocDo(k: Knex, laSqlite: boolean): Promise<void> {
     nvc(t, 'trangThai', 30).notNullable();
     t.check('?? > 0', ['soTien']);
     t.check("?? in ('DatCoc','ThanhToanConLai','HoanTien')", ['loaiGiaoDich']);
-    t.check("?? in ('CongThanhToan','ChuyenKhoan')", ['phuongThuc']);
+    t.check("?? in ('ChuyenKhoan')", ['phuongThuc']);
     t.check("?? in ('ChoXuLy','ThanhCong','ThatBai')", ['trangThai']);
   });
   await k.schema.createTable('THONGBAO', t => {

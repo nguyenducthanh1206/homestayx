@@ -25,7 +25,7 @@ export async function napDuLieuMau(uow: UnitOfWork, kho: ManifestAnh | null = nu
     const nd = async (vt: VaiTro, hoTen: string, email: string, mk: string, sdt: string) => {
       const co = { maNguoiDung: await r.ma.tiepTheo('ND'), hoTen, email, soDienThoai: sdt, matKhauMaHoa: NguoiDung.maHoaMatKhau(mk), vaiTro: vt, ngayTao: new Date(), trangThaiTK: TrangThaiTaiKhoan.HoatDong };
       const u = vt === VaiTro.KhachHang ? new KhachHang({ ...co, cccdHoChieu: null, diaChiLienHe: null })
-        : vt === VaiTro.ChuHomestay ? new ChuHomestay({ ...co, soTaiKhoanNH: '0123456789', tenNganHang: 'Vietcombank', moTaChuNha: null })
+        : vt === VaiTro.ChuHomestay ? new ChuHomestay({ ...co, soTaiKhoanNH: '105876464122', tenNganHang: 'VietinBank', moTaChuNha: null })
         : new QuanTriVien({ ...co, capDoQuyen: 'AdminHeThong', ghiChu: null });
       await r.nguoiDung.them(u);
       return u.maNguoiDung;
@@ -172,8 +172,8 @@ async function taoDonMau(r: Repositories, phMa: string[], khach: string[], them:
     }
     const daCoc = chuoi.includes(TrangThaiDon.DaCoc);
     const gdThoi = new Date(tao.getTime() + 2 * 3600000 * 6);
-    const pt = PhuongThucThanhToan.CongThanhToan;
-    if (daCoc) await r.giaoDich.them(new GiaoDichThanhToan({ maGiaoDich: await r.ma.tiepTheo('GD'), maDon, loaiGiaoDich: LoaiGiaoDich.DatCoc, soTien: coc, phuongThuc: pt, maThamChieu: `VNP${maDon}`, thoiDiem: gdThoi, trangThai: TrangThaiGiaoDich.ThanhCong }));
+    const pt = PhuongThucThanhToan.ChuyenKhoan;
+    if (daCoc) await r.giaoDich.them(new GiaoDichThanhToan({ maGiaoDich: await r.ma.tiepTheo('GD'), maDon, loaiGiaoDich: LoaiGiaoDich.DatCoc, soTien: coc, phuongThuc: pt, maThamChieu: `HX ${maDon}`, thoiDiem: gdThoi, trangThai: TrangThaiGiaoDich.ThanhCong }));
     if (chuoi.includes(TrangThaiDon.DaNhanPhong)) await r.giaoDich.them(new GiaoDichThanhToan({ maGiaoDich: await r.ma.tiepTheo('GD'), maDon, loaiGiaoDich: LoaiGiaoDich.ThanhToanConLai, soTien: tg.tongTien - coc, phuongThuc: PhuongThucThanhToan.ChuyenKhoan, maThamChieu: 'THU-TAI-NHA', thoiDiem: new Date(`${nhan}T07:00:00Z`), trangThai: TrangThaiGiaoDich.ThanhCong }));
     if (tt === TrangThaiDon.DaHuy) await r.giaoDich.them(new GiaoDichThanhToan({ maGiaoDich: await r.ma.tiepTheo('GD'), maDon, loaiGiaoDich: LoaiGiaoDich.HoanTien, soTien: coc, phuongThuc: pt, maThamChieu: `HOAN-${maDon}`, thoiDiem: new Date(), trangThai: TrangThaiGiaoDich.ThanhCong }));
     if (tt !== TrangThaiDon.DaHuy) {

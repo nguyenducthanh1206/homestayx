@@ -1,4 +1,5 @@
 import { } from '../src/dal/anhThat.js';
+import { crc16, taoChuoiVietQr, timNganHang } from '../src/util/vietqr.js';
 import { laAnhCoSan } from '../src/util/media.js';
 import * as chatbotAi from '../src/bll/chatbotAi.js';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -10,7 +11,6 @@ import { Container, taoContainer } from '../src/config/container.js';
 import { taoApp } from '../src/ui/app.js';
 import { TrangThaiDon, TrangThaiDonDoiTac } from '../src/domain/enums.js';
 import { congNgay, homNay } from '../src/util/ngay.js';
-import { GiaLapCongThanhToan } from '../src/gateway/congThanhToan.js';
 import { KhachHang } from '../src/domain/nguoiDung.js';
 
 let c: Container;
@@ -37,11 +37,8 @@ async function chuCuaPhong(maPhong: string): Promise<string> {
 async function datVaCoc(maKhach: string, nhan: string, tra: string, phong = PH) {
   const don = await c.datPhong.taoDon(maKhach, { maPhong: phong, ngayNhan: nhan, ngayTra: tra, soKhach: 1 });
   await c.xuLyDon.xacNhan(await chuCuaPhong(phong), don.maDon);
-  const kq = await c.thanhToan.khoiTao(maKhach, don.maDon, 'CongThanhToan', undefined, '127.0.0.1');
-  const cong = c.cong as GiaLapCongThanhToan;
-  const url = new URL(cong.taoUrlKetQuaGiaLap(kq.giaoDich.maGiaoDich, kq.giaoDich.soTien, true));
-  const xl = await c.thanhToan.ghiNhanKetQuaCong(Object.fromEntries(url.searchParams));
-  expect(xl.ketQua).toBe('ThanhCong');
+  const gd = await c.thanhToan.baoDaChuyenKhoan(maKhach, don.maDon, 'THAMCHIEU');
+  await c.xuLyDon.xacNhanChuyenKhoan(await chuCuaPhong(phong), gd.maGiaoDich, true);
   return don.maDon;
 }
 
@@ -90,7 +87,7 @@ describe('DatPhong (BR1, BR2, BR4)', () => {
 describe('Vòng đời đơn, thanh toán và hủy (BR2, BR3, BR5)', () => {
   it('chỉ đặt cọc được sau khi chủ xác nhận (BR2)', async () => {
     const don = await c.datPhong.taoDon(khach1.maNguoiDung, { maPhong: PH, ngayNhan: sau(500), ngayTra: sau(501), soKhach: 1 });
-    await expect(c.thanhToan.khoiTao(khach1.maNguoiDung, don.maDon, 'CongThanhToan', undefined, '1.1.1.1')).rejects.toThrow(/xác nhận/);
+    await expect(c.thanhToan.baoDaChuyenKhoan(khach1.maNguoiDung, don.maDon)).rejects.toThrow(/xác nhận/);
   });
   it('thanh toán thành công -> Đã cọc, lịch chuyển Đã đặt; xử lý lặp lại không trùng giao dịch', async () => {
     const ma = await datVaCoc(khach1.maNguoiDung, sau(520), sau(522));
@@ -101,15 +98,25 @@ describe('Vòng đời đơn, thanh toán và hủy (BR2, BR3, BR5)', () => {
     expect(lich.map(l => l.trangThai)).toEqual(['DaDat', 'DaDat']);
     expect(ct.lichSu.map(l => l.trangThaiMoi)).toEqual(['ChoXacNhan', 'DaXacNhan', 'DaCoc_DaThanhToan']);
   });
-  it('chữ ký bị sửa bị từ chối', async () => {
+  it('chuyển khoản: QR đúng chuẩn, báo trùng bị chặn, chủ từ chối thì khách báo lại được', async () => {
     const don = await c.datPhong.taoDon(khach2.maNguoiDung, { maPhong: PH, ngayNhan: sau(530), ngayTra: sau(531), soKhach: 1 });
     await c.xuLyDon.xacNhan(chu1, don.maDon);
-    const kq = await c.thanhToan.khoiTao(khach2.maNguoiDung, don.maDon, 'CongThanhToan', undefined, '::1');
-    const url = new URL((c.cong as GiaLapCongThanhToan).taoUrlKetQuaGiaLap(kq.giaoDich.maGiaoDich, kq.giaoDich.soTien, true));
-    const q = Object.fromEntries(url.searchParams); q.vnp_Amount = '100';
-    expect((await c.thanhToan.ghiNhanKetQuaCong(q)).ketQua).toBe('SaiChuKy');
-    const sai = (c.cong as GiaLapCongThanhToan).taoUrlKetQuaGiaLap(kq.giaoDich.maGiaoDich, kq.giaoDich.soTien, false);
-    expect((await c.thanhToan.ghiNhanKetQuaCong(Object.fromEntries(new URL(sai).searchParams))).ketQua).toBe('ThatBai');
+    const ck = await c.thanhToan.thongTinChuyenKhoan(khach2.maNguoiDung, don.maDon);
+    expect(ck.anhQr).toMatch(/^data:image\/png;base64,/); expect(ck.noiDung).toBe(`HX ${don.maDon}`); expect([ck.soTaiKhoan, ck.nganHang]).toEqual(['105876464122', 'VietinBank']); expect(ck.dangDoiSoat).toBe(false);
+    await expect(c.thanhToan.thongTinChuyenKhoan(khach1.maNguoiDung, don.maDon)).rejects.toThrow();
+    const gd = await c.thanhToan.baoDaChuyenKhoan(khach2.maNguoiDung, don.maDon);
+    expect(gd.maThamChieu).toBe(`HX ${don.maDon}`);
+    expect((await c.thanhToan.thongTinChuyenKhoan(khach2.maNguoiDung, don.maDon)).dangDoiSoat).toBe(true);
+    await expect(c.thanhToan.baoDaChuyenKhoan(khach2.maNguoiDung, don.maDon)).rejects.toThrow(/đối chiếu/);
+    await c.xuLyDon.xacNhanChuyenKhoan(chu1, gd.maGiaoDich, false);
+    await expect(c.thanhToan.baoDaChuyenKhoan(khach2.maNguoiDung, don.maDon)).resolves.toBeDefined();
+  });
+  it('VietQR: CRC16 chuẩn, chuỗi hợp lệ, nhận diện ngân hàng', () => {
+    expect(crc16('123456789')).toBe('29B1');
+    const q = taoChuoiVietQr({ bin: '970436', soTaiKhoan: '0123456789', soTien: 123000, noiDung: 'HX DDP0001' });
+    expect(q.startsWith('000201010212')).toBe(true); expect(q).toContain('0010A000000727'); expect(q).toContain('QRIBFTTA'); expect(q).toContain('5406123000'); expect(q).toContain('5303704');
+    expect(crc16(q.slice(0, -4))).toBe(q.slice(-4));
+    expect(timNganHang('Ngân hàng Vietcombank')?.bin).toBe('970436'); expect(timNganHang('ViettinBank')?.bin).toBe('970415'); expect(timNganHang('MB')?.ma).toBe('MB'); expect(timNganHang('Ngân hàng lạ')).toBeNull(); expect(timNganHang(null)).toBeNull();
   });
   it.each([[10, 100, 'PH0008'], [5, 50, 'PH0009'], [2, 0, 'PH0012']])('hủy trước %i ngày hoàn %i%% cọc (BR3)', async (soNgay, tyLe, phong) => {
     const ma = await datVaCoc(khach1.maNguoiDung, sau(soNgay), sau(soNgay + 1), phong);
@@ -144,11 +151,24 @@ describe('Vòng đời đơn, thanh toán và hủy (BR2, BR3, BR5)', () => {
     const ma = await datVaCoc(khach1.maNguoiDung, sau(800), sau(802));
     await expect(c.huyDoi.doiDon(khach1.maNguoiDung, ma, { ngayNhan: sau(200), ngayTra: sau(201), soKhach: 1 })).rejects.toThrow(/đã có người đặt/);
     expect((await c.uow.doc().lichPhong.dsTheoDon(ma)).length).toBe(2);
-    const moi = await c.huyDoi.doiDon(khach1.maNguoiDung, ma, { ngayNhan: sau(810), ngayTra: sau(813), soKhach: 2 });
-    expect(moi.soDem()).toBe(3);
+    const cocDa = (await c.uow.doc().donDatPhong.timTheoMa(ma))!.tienCoc;
+    // đã cọc: kéo dài làm tăng cọc yêu cầu -> bị từ chối, đơn và lịch giữ nguyên
+    await expect(c.huyDoi.doiDon(khach1.maNguoiDung, ma, { ngayNhan: sau(810), ngayTra: sau(813), soKhach: 2 })).rejects.toThrow(/tiền cọc/);
+    expect((await c.uow.doc().lichPhong.dsTheoDon(ma)).length).toBe(2);
+    // rút ngắn thì được, tiền cọc đã thu được giữ nguyên
+    const moi = await c.huyDoi.doiDon(khach1.maNguoiDung, ma, { ngayNhan: sau(810), ngayTra: sau(811), soKhach: 2 });
+    expect(moi.soDem()).toBe(1); expect(moi.tienCoc).toBe(cocDa);
     const lich = await c.uow.doc().lichPhong.dsTheoDon(ma);
-    expect(lich.map(l => l.ngay)).toEqual([sau(810), sau(811), sau(812)]);
+    expect(lich.map(l => l.ngay)).toEqual([sau(810)]);
     expect(lich.every(l => l.trangThai === 'DaDat')).toBe(true);
+  });
+  it('đơn chưa cọc đổi ngày thì cọc tính lại; đơn đang chờ đối soát chuyển khoản thì chưa đổi được', async () => {
+    const don = await c.datPhong.taoDon(khach1.maNguoiDung, { maPhong: PH, ngayNhan: sau(830), ngayTra: sau(831), soKhach: 1 });
+    await c.xuLyDon.xacNhan(await chuCuaPhong(PH), don.maDon);
+    const moi = await c.huyDoi.doiDon(khach1.maNguoiDung, don.maDon, { ngayNhan: sau(830), ngayTra: sau(833), soKhach: 1 });
+    expect(moi.tienCoc).toBeGreaterThan(don.tienCoc);
+    await c.thanhToan.baoDaChuyenKhoan(khach1.maNguoiDung, don.maDon);
+    await expect(c.huyDoi.doiDon(khach1.maNguoiDung, don.maDon, { ngayNhan: sau(830), ngayTra: sau(832), soKhach: 1 })).rejects.toThrow(/đối chiếu/);
   });
   it('khách không đến: giữ cọc, mở bán lại phòng (BR5)', async () => {
     const ma = await datVaCoc(khach2.maNguoiDung, sau(0), sau(1), 'PH0005');

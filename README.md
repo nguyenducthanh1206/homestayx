@@ -1,4 +1,4 @@
-# HomestayX – hệ thống đặt phòng homestay (Nhóm 9, PTTK hướng đối tượng)
+# HomestayX – hệ thống đặt phòng homestay 
 
 Web server-side rendering viết bằng **TypeScript** (Node 22, Express 4, EJS), kiến trúc 3 lớp:
 `UI (controllers + views)` → `BLL (services, mỗi use case một service)` → `DAL (repositories, UnitOfWork)` + `domain` (mô hình lớp mức thiết kế).
@@ -14,8 +14,7 @@ khách `khach1@homestayx.vn … khach12@homestayx.vn / Khach@12345` (khach10, kh
 
 ## Cấu hình (.env, xem .env.example)
 `DB_CLIENT=sqlite|mssql`, `MSSQL_*`, `TY_LE_COC=0.30`, `BASE_URL`, `SESSION_SECRET`.
-Thanh toán: nếu **không** đặt `VNPAY_TMN_CODE`/`VNPAY_HASH_SECRET` thì dùng cổng giả lập tích hợp sẵn (ký HMAC-SHA512 như VNPay);
-đặt hai biến này (tài khoản sandbox của VNPay) để chuyển hướng sang sandbox thật. IPN: `/thanh-toan/vnpay-ipn`.
+Thanh toán đặt cọc: khách quét mã **VietQR** (tạo ngay trên máy chủ từ số tài khoản và ngân hàng chủ homestay khai báo, không gọi dịch vụ ngoài) hoặc chuyển khoản thủ công, bấm "Tôi đã chuyển khoản"; chủ đối chiếu sao kê rồi xác nhận. Không cần khóa hay đăng ký cổng thanh toán.
 
 ## SQL Server
 Chạy lần lượt `db/sqlserver/01_schema.sql`, `02_rang_buoc_nang_cao.sql`, rồi đặt `DB_CLIENT=mssql` và `MSSQL_*`.

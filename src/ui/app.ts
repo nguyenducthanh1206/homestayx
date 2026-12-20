@@ -22,7 +22,7 @@ export function taoApp(c: Container): Express {
   app.set('views', path.join(thuMucGoc, 'views'));
   app.disable('x-powered-by');
   app.use(helmet({
-    contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:', 'https:'], mediaSrc: ["'self'"], connectSrc: ["'self'"], scriptSrc: ["'self'"], fontSrc: ["'self'"], formAction: ["'self'", 'https://sandbox.vnpayment.vn'], upgradeInsecureRequests: null } }
+    contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:', 'https:'], mediaSrc: ["'self'"], connectSrc: ["'self'"], scriptSrc: ["'self'"], fontSrc: ["'self'"], formAction: ["'self'"], upgradeInsecureRequests: null } }
   }));
   app.use('/vendor', express.static(path.join(thuMucGoc, 'public', 'vendor'), { maxAge: '7d' }));
   app.use(express.static(path.join(thuMucGoc, 'public')));

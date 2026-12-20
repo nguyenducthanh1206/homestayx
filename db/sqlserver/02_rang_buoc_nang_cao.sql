@@ -152,7 +152,7 @@ BEGIN
   UPDATE LICHPHONG SET trangThai = N'Trong', maDon = NULL WHERE maDon = @maDon;
   IF @hoan > 0
     INSERT GIAODICHTHANHTOAN(maGiaoDich, maDon, loaiGiaoDich, soTien, phuongThuc, maThamChieu, trangThai)
-    VALUES ('GD' + RIGHT('00000000' + CAST(ABS(CHECKSUM(NEWID())) % 100000000 AS VARCHAR(8)), 8), @maDon, N'HoanTien', @hoan, N'CongThanhToan', N'HOAN-' + @maDon, N'ThanhCong');
+    VALUES ('GD' + RIGHT('00000000' + CAST(ABS(CHECKSUM(NEWID())) % 100000000 AS VARCHAR(8)), 8), @maDon, N'HoanTien', @hoan, N'ChuyenKhoan', N'HOAN-' + @maDon, N'ThanhCong');
   INSERT LICHSUTRANGTHAI(maLichSu, maDon, trangThaiCu, trangThaiMoi, ghiChu)
   VALUES ('LS' + RIGHT('00000000' + CAST(ABS(CHECKSUM(NEWID())) % 100000000 AS VARCHAR(8)), 8), @maDon, @cu, N'DaHuy', @lyDo);
   COMMIT;

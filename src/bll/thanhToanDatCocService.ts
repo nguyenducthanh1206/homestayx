@@ -1,30 +1,49 @@
 import { Repositories, UnitOfWork } from '../dal/repositories.js';
-import { CongThanhToan } from '../gateway/congThanhToan.js';
+import { ChuHomestay } from '../domain/nguoiDung.js';
+import { anhQr, taoChuoiVietQr, timNganHang } from '../util/vietqr.js';
 import { GiaoDichThanhToan } from '../domain/don.js';
 import { LoaiGiaoDich, PhuongThucThanhToan, TrangThaiDon, TrangThaiGiaoDich } from '../domain/enums.js';
 import { KhongDuQuyen, KhongTimThay, LoiNghiepVu } from '../util/loi.js';
 import { dinhDangTien } from '../util/ngay.js';
-import { chuoiBatBuoc } from './kiemTra.js';
+import { chuoiTuyChon } from './kiemTra.js';
 import { LichPhongService } from './lichPhongService.js';
 import { ThongBaoService } from './thongBaoService.js';
 import { VongDoiDonService } from './vongDoiDonService.js';
 
-export interface KetQuaKhoiTao { giaoDich: GiaoDichThanhToan; urlThanhToan: string | null }
-export interface KetQuaXuLyCong { ketQua: 'ThanhCong' | 'ThatBai' | 'SaiChuKy' | 'KhongTimThay' | 'SaiSoTien'; maDon: string | null }
+export interface ThongTinChuyenKhoan {
+  soTien: number; noiDung: string; tenChu: string; nganHang: string | null; soTaiKhoan: string | null;
+  /** Ảnh QR VietQR (data URL); null nếu chủ chưa khai báo tài khoản hoặc ngân hàng chưa nhận diện được. */
+  anhQr: string | null; dangDoiSoat: boolean;
+}
 
-/** UC ThanhToanDatCoc (FR4, BR2, R4, NFR2, RBTV09). */
+/** UC ThanhToanDatCoc (FR4, BR2, NFR2, RBTV09): khách chuyển khoản (quét VietQR) vào tài khoản của chủ homestay, chủ đối chiếu sao kê và xác nhận. */
 export class ThanhToanDatCocService {
   constructor(
-    private readonly uow: UnitOfWork, private readonly cong: CongThanhToan, private readonly vongDoi: VongDoiDonService,
+    private readonly uow: UnitOfWork, private readonly vongDoi: VongDoiDonService,
     private readonly lich: LichPhongService, private readonly thongBao: ThongBaoService
   ) {}
 
-  get congThanhToan(): CongThanhToan { return this.cong; }
+  private static noiDung(maDon: string) { return `HX ${maDon}`; }
 
-  async khoiTao(maKhachHang: string, maDon: string, phuongThuc: string, maThamChieuCK: string | undefined, ipKhach: string): Promise<KetQuaKhoiTao> {
-    if (phuongThuc !== PhuongThucThanhToan.CongThanhToan && phuongThuc !== PhuongThucThanhToan.ChuyenKhoan) {
-      throw new LoiNghiepVu('Phương thức thanh toán không hợp lệ');
-    }
+  /** Thông tin để khách chuyển khoản đặt cọc cho một đơn của mình (kèm mã QR). */
+  async thongTinChuyenKhoan(maKhachHang: string, maDon: string): Promise<ThongTinChuyenKhoan> {
+    const r = this.uow.doc();
+    const don = await r.donDatPhong.timTheoMa(maDon);
+    if (!don) throw new KhongTimThay('Không tìm thấy đơn đặt phòng');
+    if (don.maKhachHang !== maKhachHang) throw new KhongDuQuyen();
+    const phong = (await r.phong.timTheoMa(don.maPhong))!;
+    const hs = (await r.homestay.timTheoMa(phong.maHomestay))!;
+    const chu = (await r.nguoiDung.timTheoMa(hs.maChuHomestay)) as ChuHomestay | null;
+    const stk = chu?.soTaiKhoanNH?.replace(/\s/g, '') || null;
+    const nh = timNganHang(chu?.tenNganHang);
+    const noiDung = ThanhToanDatCocService.noiDung(don.maDon);
+    const anh = stk && nh && /^[0-9]{6,19}$/.test(stk) ? await anhQr(taoChuoiVietQr({ bin: nh.bin, soTaiKhoan: stk, soTien: don.tienCoc, noiDung })) : null;
+    const dangDoiSoat = (await r.giaoDich.dsTheoDon(don.maDon)).some(g => g.loaiGiaoDich === LoaiGiaoDich.DatCoc && g.trangThai === TrangThaiGiaoDich.ChoXuLy);
+    return { soTien: don.tienCoc, noiDung, tenChu: chu?.hoTen ?? '', nganHang: nh?.ten ?? chu?.tenNganHang ?? null, soTaiKhoan: stk, anhQr: anh, dangDoiSoat };
+  }
+
+  /** Khách báo đã chuyển khoản: tạo giao dịch chờ chủ đối chiếu. Mã giao dịch của ngân hàng là tùy chọn. */
+  async baoDaChuyenKhoan(maKhachHang: string, maDon: string, maThamChieuCK?: string): Promise<GiaoDichThanhToan> {
     return this.uow.chay(async r => {
       const don = await r.donDatPhong.timTheoMaVaKhoa(maDon);
       if (!don) throw new KhongTimThay('Không tìm thấy đơn đặt phòng');
@@ -33,53 +52,26 @@ export class ThanhToanDatCocService {
         throw new LoiNghiepVu('Chỉ đặt cọc được khi đơn đã được chủ homestay xác nhận và chưa thanh toán (BR2)', 'DON_KHONG_DAT_COC');
       }
       const gds = await r.giaoDich.dsTheoDon(don.maDon);
-      const dangCho = gds.filter(g => g.loaiGiaoDich === LoaiGiaoDich.DatCoc && g.trangThai === TrangThaiGiaoDich.ChoXuLy);
-      if (dangCho.some(g => g.phuongThuc === PhuongThucThanhToan.ChuyenKhoan)) {
+      if (gds.some(g => g.loaiGiaoDich === LoaiGiaoDich.DatCoc && g.trangThai === TrangThaiGiaoDich.ChoXuLy)) {
         throw new LoiNghiepVu('Đơn đang chờ chủ homestay đối chiếu khoản chuyển khoản trước đó', 'CHO_DOI_SOAT');
       }
-      for (const g of dangCho) { g.ghiNhanThatBai(); await r.giaoDich.capNhat(g); } // bỏ các lần thanh toán cổng chưa hoàn tất
-      const maThamChieu = phuongThuc === PhuongThucThanhToan.ChuyenKhoan ? chuoiBatBuoc(maThamChieuCK, 'Mã giao dịch/nội dung chuyển khoản', 100) : null;
+      const ref = chuoiTuyChon(maThamChieuCK, 100) ?? ThanhToanDatCocService.noiDung(don.maDon);
       const gd = new GiaoDichThanhToan({
         maGiaoDich: await r.ma.tiepTheo('GD'), maDon: don.maDon, loaiGiaoDich: LoaiGiaoDich.DatCoc, soTien: don.tienCoc,
-        phuongThuc: phuongThuc as PhuongThucThanhToan, maThamChieu, thoiDiem: new Date(), trangThai: TrangThaiGiaoDich.ChoXuLy
+        phuongThuc: PhuongThucThanhToan.ChuyenKhoan, maThamChieu: ref, thoiDiem: new Date(), trangThai: TrangThaiGiaoDich.ChoXuLy
       });
       await r.giaoDich.them(gd);
-      if (phuongThuc === PhuongThucThanhToan.ChuyenKhoan) {
-        const phong = (await r.phong.timTheoMa(don.maPhong))!;
-        const hs = (await r.homestay.timTheoMa(phong.maHomestay))!;
-        await this.thongBao.gui(r, hs.maChuHomestay, 'Khách báo đã chuyển khoản',
-          `Đơn ${don.maDon}: khách báo đã chuyển khoản ${dinhDangTien(don.tienCoc)} (mã tham chiếu ${maThamChieu}). Vui lòng đối chiếu sao kê và xác nhận.`);
-        return { giaoDich: gd, urlThanhToan: null };
-      }
-      const url = this.cong.taoUrlThanhToan({ maGiaoDich: gd.maGiaoDich, soTien: gd.soTien, thongTin: `Thanh toan coc don ${don.maDon}`, ipKhach });
-      return { giaoDich: gd, urlThanhToan: url };
-    });
-  }
-
-  /** Nhận kết quả từ cổng (trình duyệt trả về hoặc IPN). Xử lý lặp lại an toàn (idempotent). */
-  async ghiNhanKetQuaCong(query: Record<string, string>): Promise<KetQuaXuLyCong> {
-    const kq = this.cong.xacThucKetQua(query);
-    if (!kq.chuKyHopLe) return { ketQua: 'SaiChuKy', maDon: null };
-    return this.uow.chay(async r => {
-      const gd = await r.giaoDich.timTheoMaVaKhoa(kq.maGiaoDich);
-      if (!gd || gd.phuongThuc !== PhuongThucThanhToan.CongThanhToan) return { ketQua: 'KhongTimThay', maDon: null };
-      if (Math.round(gd.soTien) !== Math.round(kq.soTien)) return { ketQua: 'SaiSoTien', maDon: gd.maDon };
-      if (gd.trangThai !== TrangThaiGiaoDich.ChoXuLy) {
-        return { ketQua: gd.trangThai === TrangThaiGiaoDich.ThanhCong ? 'ThanhCong' : 'ThatBai', maDon: gd.maDon };
-      }
-      if (!kq.thanhCong) {
-        gd.ghiNhanThatBai();
-        await r.giaoDich.capNhat(gd);
-        return { ketQua: 'ThatBai', maDon: gd.maDon };
-      }
-      await this.xacNhanThanhCong(r, gd, kq.maThamChieu);
-      return { ketQua: 'ThanhCong', maDon: gd.maDon };
+      const phong = (await r.phong.timTheoMa(don.maPhong))!;
+      const hs = (await r.homestay.timTheoMa(phong.maHomestay))!;
+      await this.thongBao.gui(r, hs.maChuHomestay, 'Khách báo đã chuyển khoản',
+        `Đơn ${don.maDon}: khách báo đã chuyển khoản ${dinhDangTien(don.tienCoc)} (mã tham chiếu ${ref}). Vui lòng đối chiếu sao kê và xác nhận.`);
+      return gd;
     });
   }
 
   /**
    * Ghi nhận giao dịch đặt cọc thành công -> đơn chuyển 'Đã cọc' và lịch 'Đã đặt' (RBTV09).
-   * Dùng chung cho thanh toán qua cổng và chuyển khoản do chủ xác nhận.
+   * Dùng khi chủ xác nhận đã nhận chuyển khoản.
    */
   async xacNhanThanhCong(r: Repositories, gd: GiaoDichThanhToan, maThamChieu: string | null): Promise<void> {
     const don = await r.donDatPhong.timTheoMaVaKhoa(gd.maDon);
@@ -109,13 +101,5 @@ export class ThanhToanDatCocService {
     if (!don) throw new KhongTimThay('Không tìm thấy đơn đặt phòng');
     if (don.maKhachHang !== maKhachHang) throw new KhongDuQuyen();
     return r.giaoDich.dsTheoDon(maDon);
-  }
-  async layGiaoDichChoCong(maKhachHang: string, maGiaoDich: string) {
-    const r = this.uow.doc();
-    const gd = await r.giaoDich.timTheoMa(maGiaoDich);
-    if (!gd) throw new KhongTimThay('Không tìm thấy giao dịch');
-    const don = (await r.donDatPhong.timTheoMa(gd.maDon))!;
-    if (don.maKhachHang !== maKhachHang) throw new KhongDuQuyen();
-    return { gd, don };
   }
 }

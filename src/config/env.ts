@@ -33,10 +33,5 @@ export const env = {
     timeoutMs: Number(process.env.GEMINI_TIMEOUT_MS ?? 12000)
   },
   autoSeed: bool(process.env.AUTO_SEED, true),
-  vnpay: {
-    tmnCode: process.env.VNPAY_TMN_CODE ?? '',
-    hashSecret: process.env.VNPAY_HASH_SECRET ?? '',
-    url: process.env.VNPAY_URL ?? 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html'
-  },
   isProd: process.env.NODE_ENV === 'production'
 };

@@ -36,22 +36,43 @@
           <% if (d.lyDoHuy) { %><dt class="col-5">Lý do hủy</dt><dd class="col-7"><%= d.lyDoHuy %></dd><% } %>
         </dl>
       </div>
-      <% if (d.trangThai === 'DaXacNhan') { %>
+      <% if (d.trangThai === 'DaXacNhan' && ck) { %>
       <div class="the p-4 mb-4">
-        <h2 class="h5">Đặt cọc <%= tien(d.tienCoc) %></h2>
-        <p class="text-muted small">Đơn đã được chủ xác nhận. Đặt cọc để đơn có hiệu lực.</p>
-        <form method="post" action="/don/<%= d.maDon %>/thanh-toan">
-          <input type="hidden" name="_csrf" value="<%= csrf %>">
-          <div class="form-check"><input class="form-check-input" type="radio" name="phuongThuc" id="pt1" value="CongThanhToan" checked><label class="form-check-label" for="pt1">Thanh toán trực tuyến qua cổng thanh toán (VNPay)</label></div>
-          <div class="form-check mb-2"><input class="form-check-input" type="radio" name="phuongThuc" id="pt2" value="ChuyenKhoan"><label class="form-check-label" for="pt2">Chuyển khoản ngân hàng, chủ homestay đối chiếu sao kê</label></div>
-          <input class="form-control mb-3" name="maThamChieu" placeholder="Mã giao dịch / nội dung chuyển khoản (chỉ khi chuyển khoản)">
-          <button class="btn btn-dat">Tiếp tục thanh toán</button>
-        </form>
+        <h2 class="h5">Đặt cọc <%= tien(ck.soTien) %></h2>
+        <p class="text-muted small">Chủ homestay đã xác nhận đơn. Chuyển khoản tiền cọc vào tài khoản của chủ để đơn có hiệu lực.</p>
+        <% if (ck.dangDoiSoat) { %>
+          <div class="alert alert-warning mb-0">Bạn đã báo chuyển khoản. Chủ homestay đang đối chiếu sao kê, đơn sẽ chuyển sang “Đã cọc” khi chủ xác nhận.</div>
+        <% } else { %>
+          <div class="row g-4 align-items-start">
+            <% if (ck.anhQr) { %><div class="col-sm-5 text-center"><img src="<%= ck.anhQr %>" alt="Mã QR chuyển khoản đặt cọc <%= tien(ck.soTien) %>" width="220" height="220" class="img-fluid rounded" style="background:#fff;padding:8px"><div class="small text-muted mt-2">Quét bằng ứng dụng ngân hàng bất kỳ</div></div><% } %>
+            <div class="<%= ck.anhQr ? 'col-sm-7' : 'col-12' %>">
+              <% if (ck.soTaiKhoan) { %>
+              <dl class="row mb-3">
+                <dt class="col-5">Ngân hàng</dt><dd class="col-7"><%= ck.nganHang %></dd>
+                <dt class="col-5">Số tài khoản</dt><dd class="col-7"><b><%= ck.soTaiKhoan %></b></dd>
+                <dt class="col-5">Chủ nhà</dt><dd class="col-7"><%= ck.tenChu %></dd>
+                <dt class="col-5">Số tiền</dt><dd class="col-7"><b><%= tien(ck.soTien) %></b></dd>
+                <dt class="col-5">Nội dung</dt><dd class="col-7"><b><%= ck.noiDung %></b></dd>
+              </dl>
+              <% if (!ck.anhQr) { %><p class="small text-muted">Chưa tạo được mã QR cho ngân hàng này, bạn hãy chuyển khoản thủ công theo thông tin trên.</p><% } %>
+              <form method="post" action="/don/<%= d.maDon %>/thanh-toan">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <label class="form-label" for="maThamChieu">Mã giao dịch của ngân hàng (không bắt buộc)</label>
+                <input class="form-control mb-3" id="maThamChieu" name="maThamChieu" maxlength="100">
+                <button class="btn btn-dat">Tôi đã chuyển khoản</button>
+              </form>
+              <% } else { %>
+              <p class="mb-0">Chủ homestay chưa cung cấp tài khoản nhận cọc. Hãy nhắn tin cho chủ để được hướng dẫn.</p>
+              <% } %>
+            </div>
+          </div>
+        <% } %>
       </div>
       <% } %>
       <% if (d.choPhepHuyDoi()) { %>
       <div class="the p-4 mb-4">
         <h2 class="h5">Đổi ngày / số khách</h2>
+        <% if (d.trangThai === 'DaCoc') { %><p class="text-muted small">Đơn đã đặt cọc chỉ đổi được khi không làm tăng tiền cọc (ví dụ rút ngắn số đêm). Muốn kéo dài, hãy đặt thêm một đơn mới.</p><% } %>
         <form method="post" action="/don/<%= d.maDon %>/doi" class="row g-2">
           <input type="hidden" name="_csrf" value="<%= csrf %>">
           <div class="col-md-4"><label class="form-label">Nhận phòng</label><input class="form-control" type="date" name="ngayNhan" min="<%= homNay %>" value="<%= d.ngayNhan %>"></div>
