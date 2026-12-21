@@ -1,76 +1,301 @@
-# HomestayX – hệ thống đặt phòng homestay 
+<div align="center">
 
-Web server-side rendering viết bằng **TypeScript** (Node 22, Express 4, EJS), kiến trúc 3 lớp:
-`UI (controllers + views)` → `BLL (services, mỗi use case một service)` → `DAL (repositories, UnitOfWork)` + `domain` (mô hình lớp mức thiết kế).
+# HomestayX
 
-## Chạy thử
+**Nền tảng đặt phòng homestay trực tuyến cho khách lưu trú, chủ homestay và đội vận hành.**
+
+Tìm phòng trống, đặt cọc bằng mã VietQR, quản lý lịch phòng và doanh thu, hỗ trợ khách hàng với trợ lý AI, tất cả trong một ứng dụng.
+
+![TypeScript](https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-dev-003B57?logo=sqlite&logoColor=white)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-production-CC2927?logo=microsoftsqlserver&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-68%20passing-2EA44F)
+
+</div>
+
+---
+
+## Mục lục
+
+- [Tổng quan](#tổng-quan)
+- [Tính năng](#tính-năng)
+- [Bắt đầu nhanh](#bắt-đầu-nhanh)
+- [Cấu hình](#cấu-hình)
+- [Thanh toán đặt cọc](#thanh-toán-đặt-cọc)
+- [Trợ lý AI và hỗ trợ khách hàng](#trợ-lý-ai-và-hỗ-trợ-khách-hàng)
+- [Quản lý ảnh và video](#quản-lý-ảnh-và-video)
+- [Quy tắc nghiệp vụ](#quy-tắc-nghiệp-vụ)
+- [Kiến trúc](#kiến-trúc)
+- [Cơ sở dữ liệu](#cơ-sở-dữ-liệu)
+- [Bảo mật](#bảo-mật)
+- [Kiểm thử](#kiểm-thử)
+- [Triển khai](#triển-khai)
+- [Lộ trình](#lộ-trình)
+- [Đóng góp](#đóng-góp)
+- [Bản quyền](#bản-quyền)
+
+---
+
+## Tổng quan
+
+HomestayX kết nối ba nhóm người dùng trên cùng một hệ thống:
+
+| Vai trò | Giá trị mang lại |
+| --- | --- |
+| **Khách lưu trú** | Tìm phòng theo địa điểm, ngày và số khách, xem giá chính xác từng đêm, đặt phòng và đặt cọc bằng cách quét mã QR, theo dõi đơn, hủy hoặc đổi lịch, đánh giá sau chuyến đi. |
+| **Chủ homestay** | Quản lý homestay, phòng, bảng giá theo loại ngày, lịch phòng, ảnh và video. Xử lý đơn, xác nhận tiền cọc, nhắn tin với khách, xem doanh thu và tỉ lệ lấp đầy. |
+| **Quản trị viên** | Xét duyệt đối tác, quản lý điểm đến và ảnh nền trang bìa, kiểm duyệt đánh giá, xử lý yêu cầu hỗ trợ, theo dõi thống kê toàn nền tảng. |
+
+Hệ thống chạy hoàn toàn từ một tiến trình Node.js, dùng SQLite khi phát triển và SQL Server khi triển khai.
+
+## Tính năng
+
+### Dành cho khách
+
+- **Tìm kiếm** không phân biệt dấu theo địa điểm, ngày nhận và trả, số khách, khoảng giá. Chỉ hiển thị phòng còn trống mọi đêm và đủ sức chứa.
+- **Báo giá theo từng đêm**: giá ngày thường, cuối tuần và ngày lễ được tính riêng, tổng tiền khớp tuyệt đối giữa báo giá và đơn.
+- **Đặt cọc bằng VietQR**: mã QR tạo ngay trên máy chủ, đã điền sẵn số tiền và nội dung chuyển khoản.
+- **Theo dõi đơn**: trạng thái, lịch sử thay đổi và thông báo trong ứng dụng.
+- **Hủy hoặc đổi đơn**: xem trước số tiền hoàn theo chính sách của từng homestay trước khi xác nhận.
+- **Đánh giá và phản hồi**: chấm điểm 1 đến 10 sau khi lưu trú hoàn tất, mọi tài khoản có thể phản hồi dưới đánh giá.
+- **Nhắn tin trực tiếp với chủ homestay** qua hộp chat nổi ở góc màn hình.
+- **Trung tâm hỗ trợ**: câu hỏi thường gặp, phiếu hỗ trợ và trò chuyện với trợ lý AI hoặc nhân viên.
+- **Tùy chỉnh hiển thị**: tiếng Việt hoặc tiếng Anh, VND hoặc USD, giao diện sáng hoặc tối.
+
+### Dành cho chủ homestay
+
+- Quản lý homestay, phòng, bảng giá theo loại ngày và chính sách hủy riêng.
+- Tải ảnh và video, kéo thả để sắp xếp, ảnh đầu tiên là ảnh bìa.
+- Lịch phòng trực quan, khóa phòng theo ngày khi bảo trì.
+- Xử lý đơn: xác nhận hoặc từ chối, đối chiếu chuyển khoản, ghi nhận nhận phòng, hoàn tất, khách không đến.
+- Báo cáo theo tháng: doanh thu thực thu, số đêm bán, tỉ lệ lấp đầy từng phòng.
+
+### Dành cho quản trị viên
+
+- Xét duyệt hồ sơ đối tác, khóa hoặc mở tài khoản chủ homestay.
+- Quản lý điểm đến, ảnh đại diện điểm đến và ảnh nền trang bìa.
+- Kiểm duyệt đánh giá và phản hồi.
+- Xử lý phiếu hỗ trợ, tiếp nhận trò chuyện chuyển từ trợ lý AI, quản lý câu hỏi thường gặp.
+- Thống kê toàn nền tảng.
+
+## Bắt đầu nhanh
+
+**Yêu cầu:** Node.js 22 trở lên và npm.
+
 ```bash
+git clone <repository-url> homestayx
+cd homestayx
+
 npm install
-npm run dev        # http://localhost:3000 (SQLite ./data/homestayx.sqlite, tự nạp dữ liệu mẫu lần đầu)
-npm test           # 36 kiểm thử nghiệp vụ + web (BR1–BR5, NFR2)
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
+npm run dev
 ```
-Tài khoản mẫu: `admin@homestayx.vn / Admin@123`; chủ homestay `chu1@homestayx.vn / Chu@12345` (chu1 … chu20, cùng mật khẩu);
-khách `khach1@homestayx.vn … khach12@homestayx.vn / Khach@12345` (khach10, khach11 đang có đơn đối tác chờ duyệt; khach12 có đơn bị từ chối).
 
-## Cấu hình (.env, xem .env.example)
-`DB_CLIENT=sqlite|mssql`, `MSSQL_*`, `TY_LE_COC=0.30`, `BASE_URL`, `SESSION_SECRET`.
-Thanh toán đặt cọc: khách quét mã **VietQR** (tạo ngay trên máy chủ từ số tài khoản và ngân hàng chủ homestay khai báo, không gọi dịch vụ ngoài) hoặc chuyển khoản thủ công, bấm "Tôi đã chuyển khoản"; chủ đối chiếu sao kê rồi xác nhận. Không cần khóa hay đăng ký cổng thanh toán.
+Mở <http://localhost:3000>. Lần chạy đầu tiên, hệ thống tự tạo cơ sở dữ liệu SQLite tại `data/homestayx.sqlite` và nạp dữ liệu mẫu.
 
-## SQL Server
-Chạy lần lượt `db/sqlserver/01_schema.sql`, `02_rang_buoc_nang_cao.sql`, rồi đặt `DB_CLIENT=mssql` và `MSSQL_*`.
-Trigger chỉ là chốt chặn; BLL ghi lịch sử trạng thái và đồng bộ LICHPHONG.
+### Tài khoản dùng thử
 
-## Quy ước nghiệp vụ đã chọn
-Cuối tuần = đêm thứ Sáu và thứ Bảy; ngày lễ = dòng BANGGIA loại NgayLe theo khoảng ngày; cọc 30% sau khi chủ xác nhận;
-hoàn tiền theo CHINHSACHHUY (≥7 ngày 100%, 3–6 ngày 50%, <3 ngày 0%).
+| Vai trò | Email | Mật khẩu |
+| --- | --- | --- |
+| Quản trị viên | `admin@homestayx.vn` | `Admin@123` |
+| Chủ homestay | `chu1@homestayx.vn` đến `chu20@homestayx.vn` | `Chu@12345` |
+| Khách hàng | `khach1@homestayx.vn` đến `khach10@homestayx.vn` | `Khach@12345` |
 
-## Giao diện
-Thiết kế theo quy trình unslop (Damir Sokolovsky, CC BY 4.0): nền trung tính ấm, một màu nhấn đất nung, Newsreader + Be Vietnam Pro,
-trạng thái đơn là chấm màu + chữ, không đổ bóng màu hay hover nhấc thẻ. Ảnh hero là cảnh SVG vẽ bằng mã (`public/img/hero.svg`);
-có thể thay bằng ảnh sinh từ công cụ tạo ảnh cùng bố cục.
+> Đây là tài khoản của dữ liệu mẫu, chỉ dùng cho môi trường phát triển. Không đưa dữ liệu mẫu lên môi trường thật.
 
-## Trang bìa và các chức năng bổ sung (ngoài báo cáo)
-Trang bìa làm theo bản phác thảo của nhóm: thanh tìm kiếm một hàng, điểm đến nổi bật (chọn điểm đến để đổi danh sách homestay),
-homestay nổi bật kèm điểm đánh giá, chân trang 4 cột. Chức năng bổ sung:
-- UC13 KhamPhaHomestay: điểm đến/homestay nổi bật, trang homestay (`/homestay/:ma`).
-- UC14 DanhGiaHomestay: khách chấm 1–10 và nhận xét sau khi đơn Hoàn tất (bảng DANHGIA); chủ nhận thông báo. Mọi tài khoản đăng nhập có thể phản hồi dưới đánh giá (bảng PHANHOIDANHGIA), tên có thẻ "Tác giả" / "Chủ homestay".
-- UC15 DangKyDoiTac: khách gửi đơn xin làm chủ homestay tại `/doi-tac`; quản trị viên duyệt hoặc từ chối ở `/admin/doi-tac` (bảng DONDOITAC). Duyệt xong tài khoản thành chủ homestay. Trang đăng ký chung chỉ tạo tài khoản khách.
-- UC16 ThongKeKinhDoanh: chủ xem tổng quan homestay của mình (`/chu`); quản trị viên xem tổng quan nền tảng, danh sách chủ (khóa/mở tài khoản) và kiểm duyệt đánh giá (ẩn/hiện) ở `/admin`.
-- Không còn chức năng khiếu nại; thay bằng đánh giá và phản hồi của khách.
-- Dữ liệu mẫu: 15 điểm đến × 10 homestay, 20 chủ (mỗi chủ nhiều homestay). Ảnh minh họa sinh bằng `python3 tools/tao-anh-diem-den.py`.
-- Chọn tiền tệ VND/USD (chỉ quy đổi để xem giá, `TY_GIA_USD`) và ngôn ngữ vi/en (mới áp dụng cho trang bìa, thanh điều hướng, chân trang, thẻ homestay, trang homestay).
-- Các trang thông tin ở chân trang (`/trang/...`).
-Đánh giá trong dữ liệu mẫu là dữ liệu minh họa.
-- Ảnh/video phòng: chủ tải lên ngay trong form phòng (JPG, PNG, WebP, GIF ≤ 15 MB; MP4, WebM ≤ 40 MB; tối đa 12 mục), kéo thả hoặc dùng mũi tên để sắp xếp, mục đầu tiên là ảnh bìa. Tệp lưu ở thư mục `uploads/` (đổi bằng `UPLOAD_DIR`) và phục vụ tại `/media`. Loại tệp được nhận dạng theo nội dung, không nhận SVG.
+### Đặt lại dữ liệu
 
-## Địa điểm, ảnh nền trang bìa, giao diện sáng/tối (bổ sung)
+Dừng ứng dụng, xóa các tệp `data/homestayx.sqlite*`, rồi chạy lại `npm run dev`. Dữ liệu mẫu được nạp lại, ảnh đã tải lên được gắn lại từ `uploads/manifest.json`.
 
-- **UC17 QuanLyDiemDen** (quản trị, menu "Địa điểm", `/admin/diem-den`): thêm địa điểm du lịch, tải ảnh đại diện (hiện ở mục "Các điểm đến có Homestay nổi bật"), đổi ảnh, xóa (chỉ khi chưa có homestay) và chọn/đặt lại **ảnh nền trang bìa** (ảnh dưới header, cạnh thanh tìm kiếm; hệ thống tự phủ lớp tối nhẹ để chữ luôn đọc được).
-- Chủ homestay chọn địa điểm từ danh sách do quản trị quản lý (không gõ tự do). Chỉ địa điểm có ít nhất 1 homestay mới lên trang bìa.
-- Ảnh: JPEG/PNG/GIF/WebP, tối đa 15 MB (HEIC chưa hỗ trợ, hãy đổi sang JPEG). Thư mục lưu tệp: biến môi trường `UPLOAD_DIR` (mặc định `uploads/`).
-- **Giao diện sáng/tối**: nút mặt trăng/mặt trời trên thanh điều hướng; mặc định theo cài đặt hệ điều hành, lựa chọn lưu ở trình duyệt (`hx-theme`). Cặp màu chữ/nền đã kiểm tra tỷ lệ tương phản ≥ 4.5:1 ở cả hai giao diện.
-- CSDL có thêm bảng `DIEMDEN`, `CAUHINH`: xóa `data/homestayx.sqlite` để tạo lại.
+## Cấu hình
 
-## Hỗ trợ khách hàng và nhắn tin (bổ sung)
+Cấu hình qua biến môi trường, đọc từ tệp `.env` (mẫu ở `.env.example`). Tệp `.env` đã nằm trong `.gitignore`, **không bao giờ đưa tệp này lên Git**.
 
-Hai luồng chat **tách bạch**: chat hỗ trợ (người dùng ↔ trợ lý AI/nhân viên) chỉ nằm trong mục **Hỗ trợ**; chat giữa người dùng (khách ↔ chủ homestay) nằm trong **hộp chat góc phải màn hình** (kiểu Messenger).
+| Biến | Mặc định | Ý nghĩa |
+| --- | --- | --- |
+| `PORT` | `3000` | Cổng lắng nghe. |
+| `BASE_URL` | `http://localhost:PORT` | Địa chỉ công khai của ứng dụng. Nếu là `https`, cookie phiên được đặt cờ `secure` ở chế độ production. |
+| `SESSION_SECRET` | giá trị phát triển | Chuỗi bí mật ký cookie phiên. **Bắt buộc đổi** khi triển khai. |
+| `DB_CLIENT` | `sqlite` | `sqlite` hoặc `mssql`. |
+| `SQLITE_FILE` | `./data/homestayx.sqlite` | Đường dẫn tệp SQLite. |
+| `MSSQL_HOST`, `MSSQL_PORT`, `MSSQL_USER`, `MSSQL_PASSWORD`, `MSSQL_DATABASE` | xem `.env.example` | Kết nối SQL Server khi `DB_CLIENT=mssql`. |
+| `MSSQL_ENCRYPT`, `MSSQL_TRUST_CERT` | `false`, `true` | Tùy chọn mã hóa và chứng chỉ SQL Server. |
+| `TY_LE_COC` | `0.30` | Tỉ lệ tiền cọc trên tổng tiền. |
+| `TY_GIA_USD` | `25000` | Tỉ giá chỉ dùng để hiển thị giá bằng USD. Thanh toán luôn bằng VND. |
+| `UPLOAD_DIR` | `./uploads` | Thư mục lưu ảnh và video. |
+| `AUTO_SEED` | `true` | Nạp dữ liệu mẫu khi cơ sở dữ liệu còn trống. Đặt `false` ở môi trường thật. |
+| `GEMINI_API_KEY` | trống | Khóa Google Gemini cho trợ lý AI. Để trống thì mọi cuộc trò chuyện hỗ trợ chuyển cho nhân viên. |
+| `GEMINI_MODEL` | `gemini-flash-lite-latest` | Mô hình AI sử dụng. |
 
-- **Trung tâm hỗ trợ** `/ho-tro` (ai cũng xem): tìm câu hỏi thường gặp (không phân biệt dấu), mở trò chuyện, gửi phiếu.
-- **Trò chuyện hỗ trợ** `/ho-tro/tro-chuyen`: **trợ lý AI trả lời mọi câu hỏi** (không còn câu trả lời cố định). Tin của AI có nhãn **AI** cạnh tên "Trợ lý HomestayX"; tin tự động của hệ thống (lời chào, báo chuyển nhân viên, báo lỗi) có nhãn **Hệ thống**; tin của nhân viên có nhãn **Nhân viên**. Gõ "gặp nhân viên" (hoặc AI thấy việc cần người quyết định như khiếu nại, lỗi thanh toán) thì chuyển cho quản trị viên; từ lúc đó AI im lặng. Chưa cấu hình AI thì mọi cuộc trò chuyện hỗ trợ chuyển thẳng cho nhân viên.
-- **Dữ liệu cấp cho AI** (`src/bll/nguCanhAi.ts`, nguyên tắc quyền tối thiểu): thông tin công khai (quy tắc hệ thống, câu hỏi thường gặp, từng điểm đến với số homestay/phòng/khoảng giá, danh sách phòng phù hợp với điểm đến hoặc số khách được nhắc trong câu hỏi, chính sách hủy) và dữ liệu của **chính người đang hỏi** (khách: đơn của mình; chủ: homestay và đơn nhận, không có tên khách). **Không bao giờ** gửi email, số điện thoại, mật khẩu, họ tên hay đơn của người khác, doanh thu, dữ liệu quản trị, cấu hình hoặc khóa. Ngoài ra: AI không có công cụ để sửa dữ liệu; nội dung người dùng được coi là dữ liệu chứ không phải chỉ thị; mỗi người tối đa 20 lượt gọi AI mỗi 10 phút; AI lỗi thì báo thật thà và gợi ý gặp nhân viên.
-- **Phiếu hỗ trợ (ticket)** `/ho-tro/phieu`: khách và chủ homestay gửi phiếu theo chủ đề; quản trị phản hồi trong phiếu, đóng phiếu khi xong; có thông báo hai chiều. Quản trị xử lý ở `/admin/ho-tro` (trò chuyện chờ nhân viên + phiếu), quản lý câu hỏi thường gặp ở `/admin/ho-tro/cau-hoi`.
-- **Hộp chat khách ↔ chủ homestay**: bong bóng góc phải dưới (chỉ khách và chủ), có danh sách các cuộc trò chuyện để chuyển qua lại, chấm đỏ chưa đọc; nút "Nhắn tin cho chủ nhà" ở trang homestay mở thẳng cuộc trò chuyện trong hộp. Mỗi cặp khách - chủ có một cuộc trò chuyện; chỉ hai bên đọc/gửi được. Khung chat gửi bằng `fetch` và tự cập nhật (polling 4 giây khi đang xem, 15 giây cho chấm đỏ).
-- CSDL thêm `CAUHOI`, `PHIEUHOTRO`, `PHANHOIPHIEU`, `HOITHOAI`, `TINNHAN` (tin nhắn có vai trò `ai`): xóa `data/homestayx.sqlite` để tạo lại.
+## Thanh toán đặt cọc
 
-### Bật trợ lý AI (Google Gemini)
+HomestayX không đứng giữa dòng tiền. Tiền cọc chuyển thẳng từ khách vào tài khoản ngân hàng của chủ homestay.
 
-- Điền `GEMINI_API_KEY` trong `.env` (khóa miễn phí tại Google AI Studio, không đưa vào mã nguồn/Git); chọn model bằng `GEMINI_MODEL` (mặc định `gemini-flash-lite-latest`).
-- Kiểm tra khóa/model trên máy bạn: `npm run thu-gemini` (hỏi thử) hoặc `npm run thu-gemini -- --models` (liệt kê model).
-- Kiểm thử tự động không bao giờ gọi AI thật.
+1. Khách đặt phòng, chủ xác nhận đơn.
+2. Trang chi tiết đơn hiển thị mã **VietQR** (chuẩn chuyển nhanh NAPAS 247) với số tiền và nội dung chuyển khoản gắn mã đơn, cùng thông tin ngân hàng để chuyển thủ công.
+3. Khách chuyển khoản bằng ứng dụng ngân hàng, rồi nhấn **Tôi đã chuyển khoản**.
+4. Chủ homestay đối chiếu sao kê và xác nhận. Đơn chuyển sang **Đã cọc** và lịch phòng được giữ chắc chắn.
 
-## Ảnh thật và ảnh SVG mặc định (một nơi lưu duy nhất)
+Mã QR do máy chủ tạo từ số tài khoản và ngân hàng mà chủ khai báo, không gọi dịch vụ bên ngoài, không cần đăng ký cổng thanh toán.
 
-- Mọi ảnh/video thật (ảnh địa điểm, ảnh nền trang bìa, ảnh phòng) đều do giao diện tải lên và nằm ở **một nơi duy nhất: thư mục `uploads/`**, được đưa vào Git nên ai clone repo về cũng có ảnh thật (repo sẽ nặng hơn, hãy nén ảnh trước khi tải lên và chỉ dùng ảnh bạn có quyền sử dụng).
-- Tệp `uploads/manifest.json` (tự cập nhật mỗi khi quản trị/chủ homestay đổi ảnh) ghi địa điểm, ảnh nền và phòng nào đang dùng tệp nào. Khi CSDL trống được nạp lại (clone mới hoặc xóa `data/homestayx.sqlite`), dữ liệu mẫu đọc sổ này để gắn lại ảnh thật.
-- Quy trình: chạy `npm run dev`, đăng nhập quản trị/chủ homestay, tải ảnh lên, rồi commit cả thư mục `uploads/`. Không cần đặt tên tệp hay chép ảnh thủ công.
-- Nơi nào chưa có ảnh thật (hoặc tạo mới mà không kèm ảnh) thì dùng ảnh SVG mặc định trong `public/img`.
+> Dữ liệu mẫu dùng một tài khoản ngân hàng thử nghiệm cho các chủ homestay (`src/dal/seed.ts`). Hãy thay trước khi công khai mã nguồn hoặc triển khai thật.
+
+## Trợ lý AI và hỗ trợ khách hàng
+
+Trung tâm hỗ trợ gồm câu hỏi thường gặp, phiếu hỗ trợ và trò chuyện. Trong trò chuyện, trợ lý AI trả lời trước, mọi tin nhắn của AI đều mang nhãn **AI**. Khi khách yêu cầu gặp người, hoặc AI nhận thấy vấn đề cần người quyết định (khiếu nại, lỗi thanh toán), cuộc trò chuyện được chuyển cho quản trị viên và AI dừng trả lời.
+
+Nguyên tắc cấp dữ liệu tối thiểu cho AI:
+
+- Chỉ gửi thông tin công khai (quy tắc, câu hỏi thường gặp, điểm đến, khoảng giá, chính sách hủy) và dữ liệu của **chính người đang hỏi**.
+- Không bao giờ gửi mật khẩu, email, số điện thoại, họ tên hay đơn của người khác, doanh thu, dữ liệu quản trị hoặc cấu hình.
+- AI không có công cụ ghi dữ liệu, nội dung người dùng được xem như dữ liệu chứ không phải chỉ thị.
+- Giới hạn 20 lượt gọi AI mỗi người trong 10 phút. Khi AI lỗi, hệ thống báo trung thực và gợi ý gặp nhân viên.
+
+Bật AI:
+
+```bash
+# .env
+GEMINI_API_KEY=<khóa của bạn lấy tại Google AI Studio>
+
+# kiểm tra khóa và mô hình
+npm run thu-gemini
+npm run thu-gemini -- --models
+```
+
+## Quản lý ảnh và video
+
+- Toàn bộ ảnh và video thật nằm ở **một nơi duy nhất là thư mục `uploads/`**, được quản lý cùng mã nguồn trong Git.
+- Tệp `uploads/manifest.json` tự cập nhật mỗi khi đổi ảnh, ghi lại điểm đến, ảnh nền và phòng nào dùng tệp nào. Khi cơ sở dữ liệu được nạp lại, ảnh được gắn lại tự động.
+- Định dạng được chấp nhận: JPEG, PNG, WebP, GIF (tối đa 15 MB), MP4, WebM (tối đa 40 MB), tối đa 12 mục mỗi phòng. SVG bị từ chối, HEIC chưa hỗ trợ.
+- Loại tệp được nhận dạng theo nội dung thật, không dựa vào phần mở rộng hay `Content-Type`.
+- Nơi chưa có ảnh thật dùng ảnh SVG mặc định trong `public/img`.
+
+Kích thước khuyến nghị: ảnh nền trang bìa 2400 x 1350, ảnh điểm đến 1200 x 900, ảnh phòng 1600 x 1200. Nên nén ảnh trước khi tải lên để kho mã nguồn gọn nhẹ.
+
+## Quy tắc nghiệp vụ
+
+| Quy tắc | Nội dung |
+| --- | --- |
+| Chống đặt trùng | Một phòng không thể có hai đơn còn hiệu lực trùng ngày, kể cả khi nhiều người đặt cùng lúc. |
+| Giá theo đêm | Ngày lễ ưu tiên cao nhất, sau đó là cuối tuần (đêm thứ Sáu và thứ Bảy), còn lại là ngày thường. Nhận phòng 14:00, trả phòng 12:00. |
+| Tiền cọc | 30% tổng tiền, cấu hình bằng `TY_LE_COC`. |
+| Hoàn tiền khi hủy | Mặc định hủy từ 7 ngày trước nhận phòng hoàn 100%, từ 3 đến 6 ngày hoàn 50%, dưới 3 ngày không hoàn. Mỗi homestay tự đặt các mốc riêng. |
+| Đổi đơn | Đơn đã cọc chỉ đổi được khi tiền cọc yêu cầu mới không vượt số đã thu, và không đổi khi đang chờ đối soát chuyển khoản. |
+| Vòng đời đơn | Chờ xác nhận, Đã xác nhận, Đã cọc, Đã nhận phòng, Hoàn tất. Có thể chuyển sang Đã hủy ở các bước trước khi nhận phòng. |
+| Đánh giá | Chỉ khách có đơn Hoàn tất của chính mình, mỗi đơn một lần, điểm nguyên từ 1 đến 10. |
+| Đối tác | Chỉ tài khoản khách gửi được hồ sơ, mỗi người một hồ sơ chờ duyệt. Từ chối phải nêu lý do. |
+
+## Kiến trúc
+
+Ứng dụng web render phía máy chủ viết bằng TypeScript, tổ chức theo ba lớp, mỗi lớp chỉ phụ thuộc lớp bên dưới:
+
+```
+Trình duyệt
+    │  HTTP
+    ▼
+┌──────────────────────────────────────────────┐
+│ UI    Controllers (Express) + Views (EJS)    │
+├──────────────────────────────────────────────┤
+│ BLL   Services: quy tắc nghiệp vụ            │
+├──────────────────────────────────────────────┤
+│ DAL   Repositories + UnitOfWork (Knex)       │
+└──────────────────────────────────────────────┘
+    │                              │
+    ▼                              ▼
+ SQLite / SQL Server        uploads/ (ảnh, video)
+```
+
+- Mọi thao tác ghi nhiều bảng chạy trong một giao dịch qua `UnitOfWork`.
+- Đối tượng được lắp ráp tại một nơi duy nhất (`src/config/container.ts`) và tiêm phụ thuộc, nên kiểm thử dựng được toàn bộ hệ thống với cơ sở dữ liệu trong bộ nhớ.
+
+```
+src/
+├── ui/        controllers, routes, middleware, i18n
+├── bll/       dịch vụ nghiệp vụ (đặt phòng, thanh toán, hủy đổi, đánh giá, hỗ trợ, AI, báo cáo...)
+├── dal/       schema, repositories, UnitOfWork, dữ liệu mẫu
+├── domain/    thực thể và quy tắc miền
+├── config/    biến môi trường, container
+└── util/      ngày, lỗi, nhận dạng tệp, VietQR
+views/         giao diện EJS theo vai trò
+public/        CSS, JS, phông chữ, ảnh mặc định
+db/sqlserver/  script SQL Server
+uploads/       ảnh và video tải lên (kèm manifest.json)
+test/          kiểm thử tự động
+```
+
+Công nghệ chính: TypeScript, Node.js, Express 4, EJS, Knex, better-sqlite3, tedious, bcryptjs, helmet, express-session, Bootstrap 5, qrcode, Vitest.
+
+## Cơ sở dữ liệu
+
+Lược đồ gồm 23 bảng, được định nghĩa một lần bằng Knex và dùng được cho cả SQLite và SQL Server.
+
+Để chạy trên SQL Server:
+
+1. Tạo cơ sở dữ liệu, chạy lần lượt `db/sqlserver/01_schema.sql` và `db/sqlserver/02_rang_buoc_nang_cao.sql`.
+2. Đặt `DB_CLIENT=mssql` và các biến `MSSQL_*` trong `.env`.
+
+Tệp thứ hai bổ sung các chốt chặn ở mức cơ sở dữ liệu gồm hàm tính tổng tiền và tiền hoàn, trigger kiểm tra chuyển trạng thái đơn, sức chứa, lịch phòng, đặt cọc, và các thủ tục tạo hoặc hủy đơn. Ứng dụng vẫn kiểm tra các quy tắc này ở lớp nghiệp vụ nên hành vi nhất quán trên cả hai hệ quản trị.
+
+## Bảo mật
+
+- Mật khẩu băm bằng bcrypt, thông báo đăng nhập sai không tiết lộ trường nào sai.
+- Chống CSRF cho mọi biểu mẫu thay đổi dữ liệu, cookie phiên `httpOnly`, `sameSite=lax`.
+- `helmet` với Content-Security-Policy, EJS tự thoát ký tự đặc biệt.
+- Phân quyền theo vai trò, mọi dịch vụ kiểm tra quyền sở hữu dữ liệu (khách chỉ thấy đơn của mình, chủ chỉ thao tác trên homestay của mình).
+- Kiểm tra tệp tải lên theo nội dung, giới hạn kích thước, đặt tên ngẫu nhiên.
+- Không lưu hay xử lý thông tin thẻ thanh toán.
+- Dữ liệu gửi cho dịch vụ AI được giới hạn theo nguyên tắc quyền tối thiểu.
+
+Phát hiện lỗ hổng bảo mật, vui lòng báo riêng cho người bảo trì thay vì mở issue công khai.
+
+## Kiểm thử
+
+```bash
+npm test                  # chạy 68 kịch bản (nghiệp vụ và HTTP)
+npx tsc --noEmit          # kiểm tra kiểu
+```
+
+Bộ kiểm thử chạy trên SQLite trong bộ nhớ, bao phủ tìm kiếm, đặt phòng và chống trùng, vòng đời đơn, thanh toán chuyển khoản, hủy và đổi đơn, đánh giá, đối tác, hỗ trợ và AI, tải tệp, phân quyền và CSRF. Kiểm thử không bao giờ gọi dịch vụ AI thật.
+
+Hiệu năng tham chiếu: tìm kiếm trên 1.000 phòng có thời gian xử lý trung vị khoảng 11 ms (đo ở lớp nghiệp vụ trên SQLite trong bộ nhớ, chưa tính mạng).
+
+## Triển khai
+
+```bash
+npm ci
+npm run build
+NODE_ENV=production npm start
+```
+
+Danh sách việc cần làm trước khi chạy thật:
+
+- [ ] Đặt `SESSION_SECRET` là chuỗi ngẫu nhiên dài.
+- [ ] Đặt `BASE_URL` là địa chỉ `https` công khai và chạy với `NODE_ENV=production`.
+- [ ] Đặt `AUTO_SEED=false` và không dùng tài khoản, dữ liệu mẫu.
+- [ ] Chuyển sang SQL Server (`DB_CLIENT=mssql`) hoặc đặt tệp SQLite trên ổ đĩa bền vững có sao lưu.
+- [ ] Sao lưu định kỳ cơ sở dữ liệu và thư mục `uploads/`.
+- [ ] Khi chạy sau reverse proxy kết thúc HTTPS, bật `trust proxy` của Express để cookie `secure` hoạt động (hiện chưa cấu hình sẵn).
+- [ ] Thay thông tin tài khoản ngân hàng mẫu bằng tài khoản thật của từng chủ homestay.
+
+## Lộ trình
+
+- Tự động đối soát chuyển khoản qua dịch vụ báo biến động số dư.
+- Email, SMS và thông báo đẩy.
+- Đồng bộ lịch phòng với các kênh bán phòng khác qua iCal.
+- Mã giảm giá, khuyến mãi, đặt nhiều phòng trong một đơn.
+- Tự động nén ảnh tải lên.
+- Tìm kiếm theo bản đồ và ứng dụng di động.
+
+## Đóng góp
+
+1. Tạo nhánh từ `main`, đặt tên rõ ràng, ví dụ `feature/ma-giam-gia`.
+2. Giữ nguyên kiến trúc ba lớp: quy tắc nghiệp vụ nằm ở `src/bll`, truy cập dữ liệu ở `src/dal`.
+3. Bổ sung kiểm thử cho thay đổi nghiệp vụ, đảm bảo `npm test` và `npx tsc --noEmit` đều qua.
+4. Không đưa `.env`, khóa API hay dữ liệu cá nhân vào commit.
+5. Mở pull request mô tả rõ thay đổi và lý do.
+
+## Bản quyền
+
+© HomestayX. Bảo lưu mọi quyền. Giấy phép sử dụng và phân phối do chủ sở hữu mã nguồn quyết định.
